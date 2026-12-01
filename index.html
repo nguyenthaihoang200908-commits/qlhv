@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quản lý Liên Chi hội</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<style>
+:root{--bg:#f3f7fd;--card:#fff;--ink:#12233f;--mute:#5b6b85;--line:#d8e2f1;--blue:#0b4ea2;--blue2:#1d6fd6;--tint:#e6effb;--side:#0a3a7a;--ok:#13795b;--bad:#b42318;--warn:#a15c07}
+:root[data-m="dark"]{--bg:#0c1424;--card:#121e35;--ink:#e6edf9;--mute:#97a6c2;--line:#25365a;--ok:#4fd1a5;--bad:#ff8a80;--warn:#f5b455}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 14px}
+button:hover{border-color:var(--blue2)}button.p{background:var(--blue);border-color:var(--blue);color:#fff}button.d{color:var(--bad)}button.s{padding:3px 10px;font-size:13px}
+:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px;font-weight:500}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lbox{background:var(--card);border:1px solid var(--line);border-radius:14px;width:min(430px,100%);padding:28px;box-shadow:0 12px 40px rgba(11,78,162,.12)}
+.lbox h1{font-size:22px;margin:0 0 4px;color:var(--blue)}.lbox p{margin:0 0 18px;color:var(--mute)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}.seg button{padding:10px 6px;font-size:14px}.seg button.on{background:var(--tint);border-color:var(--blue);color:var(--blue);font-weight:600}
+.f{margin-bottom:14px}.hint{font-size:12px;color:var(--mute);margin-top:10px}
+.sws{display:flex;gap:8px;align-items:center;margin-top:14px}.sw{width:22px;height:22px;border-radius:50%;padding:0;border:0}.sw.on{transform:scale(1.25);box-shadow:0 0 0 2px #fff,0 0 0 3px #0008}.sw.mode{background:var(--card);color:var(--ink);border:1px solid var(--line);width:26px;height:26px;line-height:1}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{background:var(--side);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+aside h2{font-size:16px;margin:0 6px 2px}aside .who{font-size:13px;opacity:.85;margin:0 6px 16px}
+aside .nav{color:#dbe8ff;background:none;border:0;text-align:left;padding:10px 12px;border-radius:8px}aside .nav.on{background:rgba(255,255,255,.18);color:#fff;font-weight:600}aside .nav:hover{background:rgba(255,255,255,.1)}
+aside .bot{margin-top:auto;display:flex;flex-direction:column;gap:6px}aside .bot button.o{background:none;color:#dbe8ff;border-color:rgba(255,255,255,.3)}aside .sws{margin:6px 4px}
+main{padding:26px;min-width:0}main h1{font-size:22px;margin:0 0 4px}main .sub{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.row>.f{margin:0;flex:1;min-width:150px}.sp{justify-content:space-between;align-items:center}.tw{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%}.t th,.t td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;white-space:nowrap}.t th{background:var(--tint);color:var(--blue);font-weight:600}.t td.c,.t th.c{text-align:center}
+.t tr.okrow td{background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:500;margin:2px 4px 2px 0;border:1px solid currentColor}.chip.ok{color:var(--ok)}.chip.wait{color:var(--warn)}.chip.no{color:var(--bad)}
+.act{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden}.act .h{display:flex;align-items:center;gap:10px;padding:8px 10px;flex-wrap:wrap}
+.act .n{background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:13px;flex:none}
+.act .nm{flex:1;text-align:left;border:0;background:none;padding:4px;font-weight:500;min-width:140px}.act .dt{padding:4px 14px 12px 46px;color:var(--mute);font-size:14px}
+.bar{height:8px;background:var(--tint);border-radius:6px;min-width:90px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue2)}
+.drop{border:1.5px dashed var(--blue2);border-radius:10px;padding:14px;background:var(--tint);display:flex;gap:12px;align-items:center;flex-wrap:wrap}.drop span{color:var(--mute);font-size:14px;flex:1;min-width:200px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:20px;width:min(640px,94vw)}dialog::backdrop{background:rgba(8,20,40,.5)}dialog.big{width:min(1000px,96vw)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;z-index:99;max-width:90vw}
+.sheet{background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:13px;padding:8px}.sheet h3{text-align:center;margin:0 0 4px;font-size:15px}.sheet .s2{text-align:center;margin:0 0 12px}
+.sheet table{border-collapse:collapse;width:100%}.sheet th,.sheet td{border:1px solid #000;padding:6px 8px;text-align:center;font-size:12px;color:#000}.sheet td.l{text-align:left}
+.sheet .sig{margin:14px 0 0 auto;width:240px;text-align:center}.sheet .sp2{height:70px}.sheet .ts{margin-top:14px;font-size:11px;color:#333}#printRoot{display:none}
+@media (max-width:760px){.app{grid-template-columns:1fr}aside{flex-direction:row;flex-wrap:wrap;padding:12px}aside .who,aside h2{width:100%;margin:0}aside .bot{margin:0;flex-direction:row;flex-wrap:wrap}main{padding:16px}}
+@media print{@page{size:A4 landscape;margin:12mm}body{background:#fff}.app,.login,dialog,#toast{display:none!important}#printRoot{display:block!important}}
+body{background:radial-gradient(1100px 520px at 100% -10%,color-mix(in srgb,var(--blue2) 16%,transparent),transparent),var(--bg)}
+aside{background:linear-gradient(175deg,var(--side),color-mix(in srgb,var(--side) 55%,#000));position:sticky;top:0;height:100vh;overflow:auto}
+.card{border-radius:18px;box-shadow:0 1px 2px rgba(15,35,70,.05),0 10px 28px -14px rgba(15,35,70,.18)}
+button{border-radius:10px;transition:.15s}button.p{box-shadow:0 6px 14px -6px var(--blue)}button:active{transform:scale(.97)}
+.lbox{border-radius:20px}.login{background:linear-gradient(160deg,var(--tint),var(--bg))}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--tint);display:grid;place-items:center;color:var(--blue);font-weight:700;flex:none}
+.bch{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.bc{text-align:center;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--tint)}
+.bc .av{width:88px;height:88px;margin:0 auto 8px;font-size:30px}
+aside .nav{display:flex;justify-content:space-between;width:100%}aside .nav.sub{padding-left:30px;font-size:14px}
+.cap{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;margin-top:10px}.cap.cl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lnk{background:none;border:0;padding:2px 0;color:var(--blue);font-weight:600}
+.thumb{height:56px;border-radius:8px;margin:6px 6px 0 0;cursor:pointer}
+.pg{display:grid;gap:4px;margin-top:10px;border-radius:12px;overflow:hidden;grid-template-columns:1fr 1fr}.pg.g1{grid-template-columns:1fr}
+.pc{position:relative;cursor:pointer;aspect-ratio:1/1;background:var(--tint)}.pg.g1 .pc{aspect-ratio:auto}.pg.g3 .pc:first-child{grid-column:1/3;aspect-ratio:2/1}
+.pc img{width:100%;height:100%;object-fit:cover;display:block}.pg.g1 .pc img{max-height:460px}
+.pc .more{position:absolute;inset:0;background:rgba(0,0,0,.55);color:#fff;font-size:30px;font-weight:600;display:grid;place-items:center}
+.emo{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px}.emo button{border:0;background:none;padding:2px 5px;font-size:20px}
+#dLb{width:min(900px,96vw)}
+@media (max-width:760px){aside{position:static;height:auto}}
+</style>
+</head>
+<body>
+<div class="login" id="login"></div>
+<div class="app" id="app" hidden></div>
+<div id="printRoot" class="sheet"></div>
+<div id="toast" role="status"></div>
+
+<dialog id="dLb"><div class="row sp" style="margin-bottom:8px"><strong id="lbN"></strong><button onclick="dLb.close()">Đóng</button></div><div style="display:flex;align-items:center;gap:8px"><button onclick="lbGo(-1)" aria-label="Ảnh trước">‹</button><img id="lbImg" alt="Ảnh bài viết" style="min-width:0;flex:1;max-width:100%;max-height:75vh;object-fit:contain"><button onclick="lbGo(1)" aria-label="Ảnh sau">›</button></div></dialog>
+<dialog id="dg"><h2 style="margin-top:0" id="dgT"></h2><div class="f"><label id="dgL" for="dgV"></label><textarea id="dgV" rows="1"></textarea></div>
+ <div class="row" style="justify-content:flex-end"><button onclick="dg.close()">Hủy</button><button class="p" onclick="dgOk()">Lưu</button></div></dialog>
+<dialog id="dGen"><h2 style="margin-top:0">Nhận xét chung</h2><p style="color:var(--mute);margin-top:0">Điền tối đa 5 mức. Bấm OK, hệ thống tự điền nhận xét theo tỉ số hoạt động của từng hội viên.</p>
+ <div class="tw"><table class="t" id="lvTbl"></table></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button onclick="dGen.close()">Hủy</button><button class="p" onclick="applyGen()">OK</button></div></dialog>
+<dialog id="dAbs"><h2 style="margin-top:0">Tham gia có vắng mặt</h2><p style="color:var(--mute);margin-top:0">Chọn các hội viên đã được duyệt nhưng vắng mặt. Những người còn lại được tính là có tham gia.</p>
+ <div id="absL" style="display:grid;gap:8px"></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button onclick="dAbs.close()">Hủy</button><button class="p" onclick="saveAbs()">Lưu kết quả</button></div></dialog>
+<dialog id="dPw"><h2 style="margin-top:0">Đổi mật khẩu</h2>
+ <div class="f"><label for="pw0">Mật khẩu hiện tại</label><input type="password" id="pw0" autocomplete="current-password"></div>
+ <div class="f"><label for="pw1">Mật khẩu mới (từ 6 ký tự)</label><input type="password" id="pw1" autocomplete="new-password"></div>
+ <div class="f"><label for="pw2">Nhập lại mật khẩu mới</label><input type="password" id="pw2" autocomplete="new-password"></div>
+ <div class="row" style="justify-content:flex-end"><button onclick="dPw.close()">Hủy</button><button class="p" onclick="changePw()">Đổi mật khẩu</button></div></dialog>
+<dialog id="pv" class="big"><div class="row sp" style="margin-bottom:12px"><strong>Xem trước tệp PDF</strong><div class="row"><button onclick="pv.close()">Đóng</button><button class="p" onclick="doPrint()">In / Lưu thành PDF</button></div></div>
+ <div class="tw"><div id="pvBody" class="sheet" style="border:1px solid var(--line)"></div></div></dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const fd=i=>i.split('-').reverse().join('/'),fm=s=>s.slice(5)+'/'+s.slice(0,4);
+const nk=s=>String(s||'').normalize('NFC').trim().toLowerCase().replace(/\s+/g,' ');
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
+async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('chihoi:'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return'p:'+btoa(unescape(encodeURIComponent(s)))}}
+
+/* ----- Giao diện: đổi màu ----- */
+const PAL=[['Xanh biển','#0b4ea2','#1d6fd6','#e6effb','#0a3a7a'],['Xanh lá','#0f7a4f','#1fa56f','#e4f5ec','#0b5a3a'],['Tím','#5b3cc4','#7a5ce0','#efeafb','#3f2a8f'],['Hồng','#b8326b','#d9498a','#fbe9f1','#8a2250'],['Cam','#c2570c','#e8741c','#fdeee0','#8f3f08']];
+let T;try{T=JSON.parse(localStorage.getItem('chihoi_t'))}catch(e){}
+T=T||{c:0,m:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'};
+function applyTheme(){const p=PAL[T.c],r=document.documentElement,d=T.m=='dark',set=(k,v)=>r.style.setProperty(k,v);r.dataset.m=T.m;
+ set('--blue',d?p[2]:p[1]);set('--blue2',p[2]);set('--tint',d?`color-mix(in srgb,${p[2]} 20%,#121e35)`:p[3]);set('--side',d?`color-mix(in srgb,${p[1]} 35%,#050c1a)`:p[4]);
+ try{localStorage.setItem('chihoi_t',JSON.stringify(T))}catch(e){}}
+const themeUI=()=>`<div class="sws">${PAL.map((p,i)=>`<button class="sw ${T.c==i?'on':''}" style="background:${p[2]}" title="${p[0]}" aria-label="Màu ${p[0]}" onclick="T.c=${i};applyTheme();rerender()"></button>`).join('')}<button class="sw mode" title="Sáng hoặc tối" aria-label="Đổi chế độ sáng tối" onclick="T.m=T.m=='dark'?'light':'dark';applyTheme();rerender()">${T.m=='dark'?'☀':'☾'}</button></div>`;
+const rerender=()=>user?render():renderLogin();
+applyTheme();
+
+
+const p2=n=>String(n).padStart(2,'0'),ymd=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const ft=t=>new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
+const nowStr=()=>{const d=new Date();return `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}|${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}`};
+
+/* ----- Dữ liệu và Firebase (2 tài liệu: dữ liệu chính và bài viết/ảnh) ----- */
+const firebaseConfig={apiKey:"AIzaSyA2P8pOJUA4yex7-f34oBJMEu8KZjMCg_U",authDomain:"quan-ly-lop-hoc-5a254.firebaseapp.com",projectId:"quan-ly-lop-hoc-5a254",storageBucket:"quan-ly-lop-hoc-5a254.firebasestorage.app",messagingSenderId:"862050242762",appId:"1:862050242762:web:cc3cc7e9f5c0907ecb2433"};
+let cloud={};try{firebase.initializeApp(firebaseConfig);const db=firebase.firestore();cloud.S=db.collection('chihoi').doc('lc_main');cloud.M=db.collection('chihoi').doc('lc_media')}catch(e){console.error(e)}
+const ld=k=>{try{return JSON.parse(localStorage.getItem('lc3_'+k))}catch(e){}};
+let S=ld('S')||{khoa:'Khoa Sư phạm Khoa học Xã hội',admins:[{id:uid(),mssv:'LCHT',name:'Liên Chi hội trưởng',role:'truong',pw0:'lienchi123',chis:[],poster:true}],chis:[],acts:[]},M=ld('M')||{bch:[],posts:[]};
+function fix(){S.khoa=S.khoa||'Khoa';S.admins=S.admins||[];S.chis=S.chis||[];S.acts=S.acts||[];S.reviews=S.reviews||[];S.fb=S.fb||[];
+ S.chis.forEach(c=>{c.members=c.members||[];c.general=c.general||{};c.remarks=c.remarks||{};c.levels=c.levels||[{},{},{},{},{}]});
+ S.acts.forEach(a=>{a.reg=a.reg||{};a.per=a.per||{};a.done=a.done||{};a.absent=a.absent||[];a.closed=!!a.closed});M.bch=M.bch||[];M.posts=M.posts||[]}
+fix();
+const save=(k='S')=>{const v=k=='S'?S:M;try{localStorage.setItem('lc3_'+k,JSON.stringify(v))}catch(e){toast('Bộ nhớ trình duyệt đã đầy.')}
+ if(!cloud[k])return;clearTimeout(save.t[k]);save.t[k]=setTimeout(()=>cloud[k].set(JSON.parse(JSON.stringify(v))).catch(e=>toast('Lỗi đồng bộ Firebase: '+(e.code||e.message))),500)};save.t={};
+const merge=(k,d)=>{if(k=='S')S=Object.assign({},S,d);else M=Object.assign({},M,d);fix();try{localStorage.setItem('lc3_'+k,JSON.stringify(k=='S'?S:M))}catch(e){}};
+async function pull(){for(const k in cloud){try{const d=await cloud[k].get();d.exists?merge(k,d.data()):save(k)}catch(e){toast('Không đọc được Firebase: '+(e.code||e.message))}}}
+function startSync(){if(startSync.u)return;startSync.u=1;for(const k in cloud)cloud[k].onSnapshot(d=>{if(!d.exists||d.metadata.hasPendingWrites||!user)return;merge(k,d.data());const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)||document.querySelector('dialog[open]'))return;render()})}
+async function ensurePw(){let ch=0;for(const a of S.admins)if(a.pw0){a.pwh=await sha(a.pw0);delete a.pw0;ch=1}if(ch)save()}
+
+/* ----- Trạng thái và hàm dùng chung ----- */
+let user=null,view='posts',role='ad',month=ym(new Date()),shown=false,absId=null,pimgs=[];
+const openA=new Set(),openC=new Set(),draft=new Set();
+let P={mode:'month',m:ym(new Date()),from:ym(new Date()),to:ym(new Date()),q:1,y:new Date().getFullYear()};
+const ROLE={truong:'Liên Chi hội trưởng',pho:'Liên Chi hội phó',uyvien:'Ủy viên',ch:'Chi hội trưởng',hv:'Hội viên'};
+const adm=()=>S.admins.find(a=>a.id==user.id),chi=id=>S.chis.find(c=>c.id==id)||{name:'(đã xóa)',members:[],general:{},remarks:{}},C=()=>chi(user.id);
+const allMem=()=>S.chis.flatMap(c=>c.members),mem=id=>allMem().find(m=>m.id==id)||{name:'(đã xóa)',mssv:'',cid:''};
+const cur=()=>user.t=='ad'?adm():user.t=='ch'?S.chis.find(c=>c.id==user.id):allMem().find(m=>m.id==user.id);
+const rl=()=>user.t=='ad'?adm().role:user.t,isT=()=>rl()=='truong',isM=()=>isT()||rl()=='pho',canPost=()=>user.t=='ad'&&(isT()||!!adm().poster);
+const dispName=()=>user.t=='ch'?(C().head||{}).name:user.t=='ad'?adm().name:mem(user.id).name;
+const scope=()=>{if(user.t=='ch')return[C()];if(user.t!='ad')return[];const a=adm();return S.chis.filter(c=>isT()||(a.chis&&a.chis.length?a.chis.includes(c.id):a.role=='pho'))};
+const staffUsed=(s,id)=>S.admins.some(a=>a.id!=id&&nk(a.mssv)==nk(s))||S.chis.some(c=>c.head&&nk(c.head.mssv)==nk(s));
+const act=id=>S.acts.find(a=>a.id==id),sorted=()=>[...S.acts].sort((a,b)=>a.date.localeCompare(b.date)),vis=c=>sorted().filter(a=>!a.cid||a.cid==c);
+const cntOk=(a,c)=>chi(c).members.filter(m=>a.reg[m.id]=='ok').length,tot=a=>S.chis.reduce((n,c)=>n+cntOk(a,c.id),0);
+const limit=(a,c)=>{if(a.cid||!a.quota)return 1e9;const own=cntOk(a,c),rest=a.quota-(tot(a)-own),per=+a.per[c]||0;return Math.max(0,per?Math.min(per,rest):rest)};
+const isOpen=a=>!a.closed&&(!a.deadline||ymd()<=a.deadline);
+const st=a=>a.closed?['no','Đã đóng']:(a.deadline&&ymd()>a.deadline)?['no','Hết hạn']:(a.quota&&tot(a)>=a.quota)?['wait','Đủ chỉ tiêu']:['ok','Đang mở'];
+const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`,pct=(n,q)=>q?Math.min(100,Math.round(n/q*100)):0;
+const att=(a,m)=>{const c=mem(m).cid;return !!(a.done[c]&&a.reg[m]=='ok'&&!(a.done[c]=='partial'&&a.absent.includes(m)))};
+const abs=(a,m)=>{const c=mem(m).cid;return a.done[c]=='partial'&&a.reg[m]=='ok'&&a.absent.includes(m)};
+const absN=m=>S.acts.filter(a=>abs(a,m)).length,flag=m=>absN(m)>=3?' <span style="color:#d00">(vắng ≥ 3 lần)</span>':'';
+const tg=id=>{openA.has(id)?openA.delete(id):openA.add(id);render()};
+let dgCb;function ask(t,l,v,cb,r){$('#dgT').textContent=t;$('#dgL').textContent=l;const e=$('#dgV');e.rows=r||1;e.value=v||'';dgCb=cb;dg.showModal();e.focus()}
+async function dgOk(){if(await dgCb($('#dgV').value.trim())!==false)dg.close()}
+function shrink(f,w,q){return new Promise(r=>{const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{const s=Math.min(1,w/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',q))};i.onerror=()=>r('');i.src=u})}
+const av=b=>b.photo?`<img class="av" src="${b.photo}" alt="">`:`<div class="av">${esc((b.name||'?').trim().split(' ').pop()[0])}</div>`;
+
+/* ----- Đăng nhập ----- */
+function setRole(r){role=r;renderLogin()}
+function renderLogin(){const ad=role=='ad',hv=role=='hv';
+ $('#login').innerHTML=`<div class="lbox"><h1>Quản lý Liên Chi hội</h1><p>${esc(S.khoa)}</p>
+ <label>Bạn là</label><div class="seg">${[['ad','Liên Chi hội'],['ch','Chi hội trưởng'],['hv','Hội viên']].map(r=>`<button class="${role==r[0]?'on':''}" onclick="setRole('${r[0]}')">${r[1]}</button>`).join('')}</div>
+ ${hv?`<div class="f"><label for="ln">Họ và tên</label><input id="ln" autocomplete="name"></div><div class="f"><label for="lc">Mã số sinh viên</label><input id="lc" onkeydown="if(event.key==='Enter')login()"></div>`
+ :`<div class="f"><label for="ln">${ad?'Họ và tên hoặc MSSV':'Mã số sinh viên'}</label><input id="ln"></div><div class="f"><label for="lp">Mật khẩu</label><input id="lp" type="password" onkeydown="if(event.key==='Enter')login()"></div>`}
+ <button class="p" style="width:100%" id="lb" onclick="login()">Đăng nhập</button>
+ ${ad?'<div class="hint">Liên Chi hội trưởng đăng nhập lần đầu: tên “Liên Chi hội trưởng”, mật khẩu mặc định “lienchi123”. Hãy đổi sau khi đăng nhập.</div>':''}${themeUI()}</div>`}
+async function login(){const b=$('#lb');b.disabled=true;const v=s=>($(s)||{}).value||'';
+ try{await pull();await ensurePw();
+  if(role=='hv'){const n=nk(v('#ln')),c=v('#lc').trim(),m=allMem().find(x=>nk(x.name)==n&&x.mssv==c);if(!m){toast('Tên và MSSV chưa khớp với danh sách chi hội.');return}user={t:'hv',id:m.id}}
+  else{const k=nk(v('#ln')),pw=await sha(v('#lp'));
+   if(role=='ad'){const a=S.admins.find(x=>(nk(x.name)==k||nk(x.mssv)==k)&&x.pwh==pw);if(!a){toast('Tên hoặc mật khẩu chưa đúng.');return}user={t:'ad',id:a.id}}
+   else{const c=S.chis.find(x=>x.head&&nk(x.head.mssv)==k&&x.head.pwh==pw);if(!c){toast('MSSV hoặc mật khẩu chưa đúng.');return}user={t:'ch',id:c.id}}}
+  view='posts';openG.clear();openG.add('info');$('#login').hidden=true;$('#app').hidden=false;render();startSync()}
+ finally{b.disabled=false}}
+function logout(){user=null;$('#app').hidden=true;$('#login').hidden=false;renderLogin()}
+function changePw(){(async()=>{const o=user.t=='ad'?adm():C().head,b=$('#pw1').value;if(await sha($('#pw0').value)!==o.pwh){toast('Mật khẩu hiện tại chưa đúng.');return}if(b.length<6){toast('Mật khẩu mới cần từ 6 ký tự.');return}if(b!==$('#pw2').value){toast('Hai mật khẩu mới chưa khớp.');return}o.pwh=await sha(b);save();dPw.close();toast('Đã đổi mật khẩu.')})()}
+
+/* ----- Khung ứng dụng: menu có mũi tên ----- */
+const openG=new Set(['info']),openP=new Set(),BCH_NAME='Ban chấp hành Liên chi hội',EMO=['😀','😍','🥰','👏','🎉','🔥','❤️','👍','🌟','🙌','🤝','📣','🏆','📅','📍','🌸'];
+const fbs=()=>user.t=='ch'?S.fb.filter(f=>f.to=='ch'&&f.cid==user.id):S.fb.filter(f=>f.to=='bch'),fbN=()=>{const n=fbs().filter(f=>!f.read).length;return n?` (${n})`:''};
+const tgG=k=>{openG.has(k)?openG.delete(k):openG.add(k);render()};
+function navFor(){const t=user.t,G=(k,l,s)=>({k,l,s}),info=G('info','Trang thông tin',[['posts','Thông tin hoạt động'],['bch','Ban chấp hành']]),ut=G('g_ut','Tiện ích',[['inbox','Hộp thư góp ý'+fbN()],['rev','Yêu cầu xem xét lại'+revN()]]);
+ if(t=='ad')return[info,G('g_chis','Quản lý các chi hội',[['chis','Danh sách chi hội']].concat(isM()?[['chinew','Tạo chi hội']]:[])),G('g_acts','Quản lý phong trào',[['acts','Danh sách phong trào'],['actnew','Tạo phong trào']]),G('g_ach','Thành tích',[['ach','Tổng hợp chi hội'],['rank','Xếp hạng hội viên']]),ut].concat(isT()?[G('g_adm','Quản trị viên',[['adm','Danh sách và phân công'],['admnew','Thêm quản trị viên']])]:[]);
+ if(t=='ch')return[info,G('g_mem','Hội viên',[['mem','Danh sách hội viên'],['memimp','Thêm / tải danh sách']]),G('g_acts','Phong trào và hoạt động',[['acts','Phong trào Liên chi hội'],['actsown','Hoạt động của chi hội']]),G('g_ach','Thành tích',[['ach','Theo dõi hội viên'],['rank','Xếp hạng hội viên']]),ut];
+ return[info,{k:'acts',l:'Hoạt động'},G('g_ut','Tiện ích'+(notiN()?` (${notiN()})`:''),[['fb','Gửi góp ý ẩn danh'],['noti','Thông báo'+(notiN()?` (${notiN()})`:'')]])]}
+function render(){if(!user)return;if(!cur()){logout();return}
+ if(view!='noti')notiNew=new Set();else if(user.t=='hv'&&notiN()){notiNew=new Set();myRevs().forEach(r=>{for(let i=r.seen||0;i<(r.ev||[]).length;i++)notiNew.add(r.id+':'+i);r.seen=(r.ev||[]).length});save()}
+ const t=user.t,NAV=navFor(),keys=NAV.flatMap(g=>g.s?g.s.map(s=>s[0]):[g.k]);
+ if(!keys.includes(view))view='posts';if(view!='posts')pimgs=[];
+ const V={bch:vBch,posts:vPosts,chis:vChis,chinew:vChiNew,acts:t=='ad'?vActsAd:t=='ch'?vActsCh:vHv,actsown:vActsCh,actnew:vActNew,ach:vAch,rank:vAch,adm:vAdm,admnew:vAdmNew,mem:vMem,memimp:vMemImp,inbox:vInbox,fb:vFb,rev:vRev,noti:vNoti};
+ $('#app').innerHTML=`<aside><h2>${t=='ad'?esc(S.khoa):'Chi hội '+esc(chi(t=='ch'?user.id:mem(user.id).cid).name)}</h2><div class="who">${ROLE[rl()]}: ${esc(dispName())}</div>
+ ${NAV.map(g=>g.s?`<button class="nav ${g.s.some(s=>s[0]==view)?'on':''}" onclick="tgG('${g.k}')"><span>${g.l}</span><span>${openG.has(g.k)?'▾':'▸'}</span></button>${openG.has(g.k)?g.s.map(s=>`<button class="nav sub ${view==s[0]?'on':''}" onclick="view='${s[0]}';render()">${s[1]}</button>`).join(''):''}`:`<button class="nav ${view==g.k?'on':''}" onclick="view='${g.k}';render()">${g.l}</button>`).join('')}
+ <div class="bot">${themeUI()}${isT()?`<button class="o" onclick="ask('Đổi tên Liên Chi hội','Tên mới (VD: Khoa Sư phạm Khoa học Xã hội)',S.khoa,v=>{if(!v)return false;S.khoa=v;save();render()})">Đổi tên Liên Chi hội</button>`:''}${t=='hv'?'':'<button class="o" onclick="dPw.showModal()">Đổi mật khẩu</button>'}<button class="o" onclick="logout()">Đăng xuất</button></div></aside><main>${V[view]()}</main>`;
+ document.querySelectorAll('.cap.cl').forEach(e=>{if(e.nextElementSibling&&e.scrollHeight>e.clientHeight+1)e.nextElementSibling.hidden=false})}
+
+/* ----- Trang thông tin: Ban chấp hành ----- */
+function vBch(){const mg=isM();return `<h1>Ban chấp hành Liên chi hội</h1><p class="sub">${esc(S.khoa)}</p>
+ <div class="card"><div class="bch">${M.bch.map(b=>`<div class="bc">${av(b)}<strong>${esc(b.name)}</strong><div>${esc(b.pos)}</div><div class="hint" style="margin:2px 0 6px">${esc(b.contact)}</div>${mg?`<button class="d s" onclick="delBch('${b.id}')">Xóa</button>`:''}</div>`).join('')||'<span style="color:var(--mute)">Chưa có thông tin Ban chấp hành.</span>'}</div>
+ ${mg?`<div class="row" style="margin-top:14px"><div class="f"><label for="bn">Họ và tên</label><input id="bn"></div><div class="f"><label for="bp">Chức vụ</label><input id="bp"></div><div class="f"><label for="bco">Liên hệ (nếu có)</label><input id="bco"></div><div class="f"><label for="bf">Ảnh cá nhân</label><input type="file" id="bf" accept="image/*"></div><button class="p" onclick="addBch()">Thêm</button></div>`:''}</div>`}
+async function addBch(){const n=$('#bn').value.trim(),p=$('#bp').value.trim();if(!n||!p){toast('Nhập họ tên và chức vụ.');return}const f=$('#bf').files[0];M.bch.push({id:uid(),name:n,pos:p,contact:$('#bco').value.trim(),photo:f?await shrink(f,220,.75):''});save('M');render()}
+const delBch=id=>{M.bch=M.bch.filter(b=>b.id!=id);save('M');render()},delPost=id=>{M.posts=M.posts.filter(p=>p.id!=id);save('M');render()};
+
+/* ----- Trang thông tin: bài viết ----- */
+const grid=p=>{const im=p.imgs||[],n=im.length;return n?`<div class="pg g${Math.min(n,4)}">${im.slice(0,4).map((s,i)=>`<div class="pc" onclick="event.stopPropagation();lbOpen('${p.id}',${i})"><img src="${s}" alt="Ảnh ${i+1}">${i==3&&n>4?`<span class="more">+${n-4}</span>`:''}</div>`).join('')}</div>`:''};
+const post=p=>`<div class="card" onclick="viewPost('${p.id}')"><div class="row" style="align-items:center;flex-wrap:nowrap"><div class="av" style="font-size:13px">BCH</div><div style="flex:1"><strong>${BCH_NAME}</strong><div class="hint" style="margin:0">${ft(p.at)}</div></div>${canPost()&&(isT()||p.aid==user.id)?`<button class="d s" onclick="event.stopPropagation();delPost('${p.id}')">Xóa</button>`:''}</div>
+ ${p.text?`<div class="cap ${openP.has(p.id)?'':'cl'}" id="cp_${p.id}">${esc(p.text)}</div><button class="lnk" hidden onclick="more('${p.id}',this)">Xem thêm</button>`:''}${grid(p)}<div class="hint" id="vw_${p.id}" style="margin:10px 0 0">👁 ${(p.v||[]).length} lượt xem</div></div>`;
+function vPosts(){return `<h1>Thông tin hoạt động</h1><p class="sub">Các bài viết về hoạt động của ${esc(S.khoa)}.</p>
+ ${canPost()?`<div class="card"><label for="pt">Viết bài mới (đăng với tên ${BCH_NAME})</label><textarea id="pt" rows="3" placeholder="Chia sẻ hoạt động của Liên chi hội..."></textarea><div class="emo">${EMO.map(e=>`<button type="button" aria-label="Chèn biểu tượng" onclick="emo(this.textContent)">${e}</button>`).join('')}</div><div id="pp"></div><div class="row sp" style="margin-top:10px"><input type="file" id="pf" accept="image/*" multiple style="width:auto" onchange="stage(this)"><button class="p" onclick="addPost()">Đăng bài</button></div></div>`:''}
+ ${M.posts.map(post).join('')||'<div class="card" style="color:var(--mute)">Chưa có bài viết nào.</div>'}`}
+function emo(e){const t=$('#pt'),s=t.selectionStart;t.value=t.value.slice(0,s)+e+t.value.slice(t.selectionEnd);t.focus();t.selectionStart=t.selectionEnd=s+e.length}
+const drawStage=()=>{$('#pp').innerHTML=pimgs.map((i,k)=>`<img class="thumb" src="${i}" alt="Ảnh đã chọn" title="Bấm để bỏ ảnh" onclick="pimgs.splice(${k},1);drawStage()">`).join('')};
+async function stage(el){for(const f of [...el.files].slice(0,10-pimgs.length))pimgs.push(await shrink(f,800,.6));el.value='';drawStage()}
+function addPost(){const t=$('#pt').value.trim();if(!t&&!pimgs.length){toast('Hãy nhập nội dung hoặc chọn ảnh.');return}
+ M.posts.unshift({id:uid(),aid:user.id,by:BCH_NAME,at:Date.now(),text:t,imgs:pimgs.filter(Boolean),v:[]});
+ if(JSON.stringify(M).length>900000){M.posts.shift();toast('Dữ liệu ảnh đã gần đầy (giới hạn 1 MB). Hãy xóa bớt bài cũ hoặc dùng ít ảnh hơn.');return}
+ pimgs=[];save('M');render();toast('Đã đăng bài.')}
+function viewPost(id){const p=M.posts.find(x=>x.id==id);if(!p)return;p.v=p.v||[];if(p.v.includes(user.id))return;p.v.push(user.id);save('M');const e=$('#vw_'+id);if(e)e.textContent='👁 '+p.v.length+' lượt xem'}
+function more(id,b){openP.add(id);$('#cp_'+id).classList.remove('cl');b.hidden=true}
+let lb={im:[],i:0};
+function lbOpen(id,i){viewPost(id);lb={im:M.posts.find(p=>p.id==id).imgs,i};lbShow();dLb.showModal()}
+const lbShow=()=>{$('#lbImg').src=lb.im[lb.i];$('#lbN').textContent=(lb.i+1)+' / '+lb.im.length},lbGo=d=>{lb.i=(lb.i+d+lb.im.length)%lb.im.length;lbShow()};
+
+/* ----- Tiện ích: hộp thư góp ý ẩn danh ----- */
+function vFb(){return `<h1>Hộp thư góp ý</h1><p class="sub">Góp ý hoàn toàn ẩn danh: hệ thống không lưu tên hay MSSV của bạn.</p>
+ <div class="card"><label>Gửi đến</label><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="radio" name="fbt" value="ch" checked style="width:auto"> Chi hội trưởng</label><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="radio" name="fbt" value="bch" style="width:auto"> Ban chấp hành Liên chi hội</label>
+ <div class="f" style="margin-top:10px"><label for="fbx">Nội dung góp ý</label><textarea id="fbx" rows="5"></textarea></div><button class="p" onclick="sendFb()">Gửi góp ý</button></div>`}
+function sendFb(){const x=$('#fbx').value.trim(),to=document.querySelector('input[name=fbt]:checked').value;if(!x){toast('Hãy nhập nội dung góp ý.');return}
+ S.fb.push({id:uid(),to,cid:to=='ch'?mem(user.id).cid:'',text:x,at:Date.now(),read:false});save();render();toast('Đã gửi góp ý ẩn danh.')}
+function vInbox(){const L=fbs().sort((a,b)=>b.at-a.at);return `<h1>Hộp thư góp ý</h1><p class="sub">${user.t=='ch'?'Góp ý ẩn danh của hội viên chi hội gửi đến Chi hội trưởng.':'Góp ý ẩn danh của hội viên gửi đến Ban chấp hành Liên chi hội.'}</p>
+ ${L.map(f=>`<div class="card"><div class="row sp"><span class="hint" style="margin:0">${ft(f.at)} ${f.read?'':'<span class="chip wait">Mới</span>'}</span><div class="row">${f.read?'':`<button class="s" onclick="S.fb.find(x=>x.id=='${f.id}').read=true;save();render()">Đã đọc</button>`}<button class="d s" onclick="S.fb=S.fb.filter(x=>x.id!='${f.id}');save();render()">Xóa</button></div></div><div class="cap">${esc(f.text)}</div></div>`).join('')||'<div class="card" style="color:var(--mute)">Chưa có góp ý nào.</div>'}`}
+
+/* ----- 2. Quản lý các chi hội ----- */
+function vChis(){const L=scope(),mg=isM();return `<h1>Quản lý các chi hội</h1><p class="sub">${L.length} chi hội. Chi hội trưởng đăng nhập bằng MSSV và mật khẩu do Liên Chi hội cấp.</p>
+ 
+ <div class="card tw"><table class="t"><tr><th class="c">STT</th><th>Chi hội</th><th>Chi hội trưởng</th><th class="c">Hội viên</th><th></th></tr>
+ ${L.map((c,i)=>`<tr><td class="c">${i+1}</td><td>${mg?`<input value="${esc(c.name)}" aria-label="Tên chi hội" onchange="renChi('${c.id}',this.value)">`:esc(c.name)}</td><td>${c.head?esc(c.head.name)+'<div class="hint" style="margin:0">'+esc(c.head.mssv)+'</div>':'—'}</td><td class="c">${c.members.length}</td>
+ <td style="white-space:nowrap"><button class="s" onclick="openC.has('${c.id}')?openC.delete('${c.id}'):openC.add('${c.id}');render()">Xem hội viên</button>${mg?` <button class="s" onclick="rpChi('${c.id}')">Đặt lại mật khẩu</button> <button class="d s" onclick="delChi('${c.id}')">Xóa</button>`:''}</td></tr>
+ ${openC.has(c.id)?`<tr><td></td><td colspan="4" style="white-space:normal"><div style="column-width:230px">${c.members.map(m=>`<div>${esc(m.mssv)} - ${esc(m.name)}</div>`).join('')||'Chi hội chưa tải danh sách hội viên.'}</div></td></tr>`:''}`).join('')||'<tr><td colspan="5">Chưa có chi hội.</td></tr>'}</table></div>`}
+function addChi(){(async()=>{const n=$('#cn').value.trim(),m=$('#cm').value.trim(),h=$('#ch').value.trim(),p=$('#cp').value;
+ if(!n||!m||!h){toast('Nhập tên chi hội, MSSV và họ tên Chi hội trưởng.');return}if(p.length<6){toast('Mật khẩu cần từ 6 ký tự.');return}if(staffUsed(m)){toast('MSSV này đã có tài khoản quản lý.');return}
+ const id=uid();S.chis.push({id,name:n,head:{mssv:m,name:h,pwh:await sha(p)},members:[{id:uid(),mssv:m,name:h,cid:id}],general:{},remarks:{},levels:[{},{},{},{},{}]});save();render();toast('Đã tạo chi hội.')})()}
+const renChi=(id,v)=>{v=v.trim();if(v)chi(id).name=v;save();render()};
+function delChi(id){const ids=chi(id).members.map(m=>m.id);S.chis=S.chis.filter(c=>c.id!=id);S.acts=S.acts.filter(a=>a.cid!=id);S.acts.forEach(a=>ids.forEach(m=>delete a.reg[m]));save();render()}
+const rpChi=id=>ask('Đặt lại mật khẩu: '+chi(id).name,'Mật khẩu mới (từ 6 ký tự)','',async v=>{if(v.length<6){toast('Mật khẩu cần từ 6 ký tự.');return false}chi(id).head.pwh=await sha(v);save();toast('Đã đặt lại mật khẩu.')});
+
+/* ----- Chi hội trưởng: danh sách hội viên ----- */
+function vMem(){const c=C();return `<h1>Hội viên chi hội</h1><p class="sub">${c.members.length} hội viên. Hội viên đăng nhập bằng họ tên và MSSV khớp với danh sách này.</p>
+ 
+ <div class="card tw"><table class="t"><tr><th class="c">STT</th><th>MSSV</th><th>Họ và tên</th><th>Số lần vắng</th><th></th></tr>${c.members.map((m,i)=>`<tr><td class="c">${i+1}</td><td>${esc(m.mssv)}</td><td>${esc(m.name)}</td><td>${absN(m.id)}</td><td class="c"><button class="d s" onclick="delMember('${m.id}')">Xóa</button></td></tr>`).join('')||'<tr><td colspan="5">Chưa có hội viên.</td></tr>'}</table></div>`}
+function addMember(){const a=$('#mm').value.trim(),b=$('#mn').value.trim();if(!a||!b){toast('Nhập đủ MSSV và họ tên.');return}if(C().members.some(m=>m.mssv==a)){toast('MSSV này đã có trong danh sách.');return}C().members.push({id:uid(),mssv:a,name:b,cid:user.id});save();render()}
+function delMember(id){C().members=C().members.filter(m=>m.id!=id);S.acts.forEach(a=>{delete a.reg[id];a.absent=a.absent.filter(x=>x!=id)});save();render()}
+async function importFile(f){if(!f)return;const n=f.name.toLowerCase();let rows=[];
+ try{if(/\.csv$/.test(n)){const wb=XLSX.read(await f.text(),{type:'string'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''})}
+ else if(/\.xlsx?$/.test(n)){const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''})}
+ else if(/\.docx$/.test(n)){const r=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()});const d=new DOMParser().parseFromString(r.value,'text/html');rows=[...d.querySelectorAll('tr')].map(tr=>[...tr.children].map(c=>c.textContent.trim()))}else throw 1}
+ catch(e){toast('Không đọc được tệp. Hãy dùng .xlsx, .csv hoặc .docx có bảng.');return}
+ let a=0,b=1,st=0;const h=rows.findIndex(r=>r.some(c=>/mssv|mã sv|mã số/i.test(String(c))));
+ if(h>=0){const r=rows[h];a=r.findIndex(c=>/mssv|mã sv|mã số/i.test(String(c)));b=r.findIndex(c=>/họ|tên/i.test(String(c)));if(b<0)b=a+1;st=h+1}else if(rows[0]&&rows[0].length>=3&&/^\d{1,3}$/.test(String(rows[0][0]).trim())){a=1;b=2}
+ let add=0;rows.slice(st).forEach(r=>{const s=String(r[a]||'').trim(),t=String(r[b]||'').trim();if(s&&t&&!C().members.some(m=>m.mssv==s)){C().members.push({id:uid(),mssv:s,name:t,cid:user.id});add++}});save();render();toast(add?`Đã thêm ${add} hội viên.`:'Không tìm thấy hội viên mới trong tệp.')}
+
+
+
+/* ----- 3. Quản lý phong trào (Liên chi hội) ----- */
+function vActsAd(){const L=scope(),A=sorted().filter(a=>!a.cid);return `<h1>Quản lý phong trào</h1><p class="sub">Tạo phong trào, đặt chỉ tiêu cho từng chi hội và xem danh sách hội viên đăng ký.</p>
+ 
+ <div class="card"><strong>Danh sách phong trào (${A.length})</strong><div style="margin-top:10px">${A.map((a,i)=>lienCard(a,i,L)).join('')||'<p style="color:var(--mute)">Chưa có phong trào.</p>'}</div></div>`}
+function lienCard(a,i,L){const t=tot(a),s=st(a);return `<div class="act"><div class="h"><span class="n">${i+1}</span><button class="nm" onclick="tg('${a.id}')">${esc(a.name)}</button><span class="hint" style="margin:0">${fd(a.date)}</span><strong>${t}/${a.quota}</strong>${bar(pct(t,a.quota))}<span class="chip ${s[0]}">${s[1]}</span></div>
+ ${openA.has(a.id)?`<div class="dt">Địa điểm: ${esc(a.place)||'—'}${a.deadline?` · Hạn đăng ký: ${fd(a.deadline)}`:''}<div class="tw" style="margin:10px 0"><table class="t"><tr><th>Chi hội</th><th>Chỉ tiêu riêng</th><th class="c">Đã duyệt</th><th class="c">Chờ duyệt</th><th>Hội viên được duyệt</th></tr>
+ ${L.map(c=>`<tr><td>${esc(c.name)}</td><td><input type="number" min="0" style="width:90px" placeholder="Tự do" value="${a.per[c.id]||''}" onchange="setPer('${a.id}','${c.id}',this.value)"></td><td class="c">${cntOk(a,c.id)}</td><td class="c">${c.members.filter(m=>a.reg[m.id]=='pending').length}</td><td style="white-space:normal">${esc(c.members.filter(m=>a.reg[m.id]=='ok').map(m=>m.name).join('; '))||'—'}</td></tr>`).join('')||'<tr><td colspan="5">Chưa có chi hội.</td></tr>'}</table></div>
+ <div class="row"><button class="s" onclick="a=act('${a.id}');a.closed=!a.closed;save();render()">${a.closed?'Mở lại đăng ký':'Đóng đăng ký'}</button><button class="s" onclick="exportAct('${a.id}')">Xuất danh sách PDF</button>${isM()||a.by==user.id?`<button class="d s" onclick="delAct('${a.id}')">Xóa phong trào</button>`:''}</div></div>`:''}</div>`}
+function addAct(){const n=$('#an').value.trim(),d=$('#ad').value,q=+$('#aq').value;if(!n||!d||!(q>0)){toast('Nhập tên, ngày diễn ra và tổng chỉ tiêu lớn hơn 0.');return}
+ S.acts.push({id:uid(),name:n,date:d,place:$('#ap').value.trim(),quota:Math.floor(q),per:{},deadline:$('#adl').value,closed:false,reg:{},done:{},absent:[],by:user.id});save();render();toast('Đã tạo phong trào.')}
+const setPer=(a,c,v)=>{const x=act(a);+v>0?x.per[c]=Math.floor(+v):delete x.per[c];save();render()};
+const delAct=id=>{S.acts=S.acts.filter(a=>a.id!=id);save();render();toast('Đã xóa.')};
+
+/* ----- Chi hội trưởng: phong trào, hoạt động chi hội, duyệt và điểm danh ----- */
+function vActsCh(){const c=C(),ow=view=='actsown',A=vis(c.id).filter(a=>a.date.slice(0,7)==month&&!!a.cid==ow);
+ return `<h1>Phong trào và hoạt động</h1><p class="sub">Duyệt hội viên tham gia phong trào của Liên chi hội trong chỉ tiêu được giao, tạo hoạt động riêng của chi hội và ghi nhận điểm danh.</p>
+ <div class="card"><div class="row"><div class="f"><label for="mo">Tháng</label><input type="month" id="mo" value="${month}" onchange="month=this.value||month;render()"></div>${ow?`<div class="f" style="flex:2"><label for="an">Hoạt động riêng của chi hội</label><input id="an" placeholder="Tên hoạt động"></div><div class="f"><label for="ad">Ngày diễn ra</label><input type="date" id="ad" value="${month}-01"></div><button class="p" onclick="addOwn()">Thêm hoạt động</button>`:''}</div></div>
+ 
+ <div class="card"><div class="row sp" style="margin-bottom:10px"><strong>Tháng ${fm(month)}</strong><div class="row"><button onclick="fullMonth()">Tham gia đủ cả tháng</button><button class="p" onclick="exportMonth()">Xuất PDF tháng</button></div></div>${A.map((a,i)=>chCard(a,i,c)).join('')||'<p style="color:var(--mute)">Tháng này chưa có hoạt động.</p>'}</div>`}
+function chCard(a,i,c){const L=c.members,pend=L.filter(m=>a.reg[m.id]=='pending').length,lim=limit(a,c.id),d=a.done[c.id],own=!!a.cid;
+ return `<div class="act"><div class="h"><span class="n">${i+1}</span><button class="nm" onclick="tg('${a.id}')">${esc(a.name)}</button><span class="chip ${own?'wait':'ok'}">${own?'Chi hội':'Liên chi hội'}</span>${own?'':`<span class="hint" style="margin:0">Chỉ tiêu chi hội: ${lim>=1e9?'tự do':lim+' suất còn lại'}</span>`}${pend?`<span class="chip wait">${pend} chờ duyệt</span>`:''}<span class="chip ok">${cntOk(a,c.id)} đã duyệt</span>
+ ${d?`<span class="chip no">${d=='full'?'Tham gia đủ':'Có vắng mặt'}</span><button class="s" onclick="undo('${a.id}')">Hoàn tác</button>`:`<button class="s p" onclick="setFull('${a.id}')">Tham gia đủ</button><button class="s" onclick="openAbs('${a.id}')">Có vắng mặt</button>`}${own?`<button class="d s" onclick="delAct('${a.id}')">Xóa</button>`:''}</div>
+ ${openA.has(a.id)?`<div class="dt">${fd(a.date)}${a.place?' · '+esc(a.place):''}${a.deadline?' · Hạn đăng ký: '+fd(a.deadline):''}<div style="margin:8px 0">${L.filter(m=>a.reg[m.id]).map(m=>`<span class="chip ${a.reg[m.id]=='pending'?'wait':abs(a,m.id)?'no':'ok'}">${esc(m.name)}${att(a,m.id)?' ✓':abs(a,m.id)?' ✗':''}</span>${a.reg[m.id]=='pending'?`<button class="s" onclick="approve('${a.id}','${m.id}')">Duyệt</button> `:''}`).join('')||'Chưa có hội viên đăng ký.'}</div>
+ <div class="row">${pend?`<button class="s" onclick="approveAll('${a.id}')">Duyệt tất cả</button>`:''}<select id="sel${a.id}" style="width:auto;max-width:260px">${L.filter(m=>!a.reg[m.id]).map(m=>`<option value="${m.id}">${esc(m.mssv+' - '+m.name)}</option>`).join('')}</select><button class="s" onclick="addTo('${a.id}')">Thêm hội viên vào hoạt động</button></div></div>`:''}</div>`}
+function addOwn(){const n=$('#an').value.trim(),d=$('#ad').value;if(!n||!d){toast('Nhập tên và ngày diễn ra của hoạt động.');return}S.acts.push({id:uid(),name:n,date:d,cid:user.id,reg:{},per:{},done:{},absent:[],by:user.id});month=d.slice(0,7);save();render()}
+function approve(id,m,q){const a=act(id),c=mem(m).cid;if(cntOk(a,c)>=limit(a,c)){if(!q)toast('Đã đủ chỉ tiêu của chi hội, không thể duyệt thêm.');return false}a.reg[m]='ok';if(!q){save();render()}return true}
+function approveAll(id){const a=act(id);let f=0;C().members.filter(m=>a.reg[m.id]=='pending').forEach(m=>{if(!approve(id,m.id,1))f++});save();render();if(f)toast(`Còn ${f} hội viên chưa duyệt vì hết chỉ tiêu.`)}
+function addTo(id){const v=($('#sel'+id)||{}).value;if(!v)return;if(approve(id,v,1)){save();render()}else toast('Đã đủ chỉ tiêu của chi hội.')}
+const myMem=()=>C().members.map(m=>m.id);
+function setFull(id,q){const a=act(id);a.done[user.id]='full';a.absent=a.absent.filter(x=>!myMem().includes(x));if(!q){save();render()}}
+function fullMonth(){const L=vis(user.id).filter(a=>a.date.slice(0,7)==month&&!a.done[user.id]);if(!L.length){toast('Không còn hoạt động nào chưa ghi nhận trong tháng này.');return}L.forEach(a=>setFull(a.id,1));save();render();toast(`Đã ghi nhận “Tham gia đủ” cho ${L.length} hoạt động.`)}
+function undo(id){const a=act(id);delete a.done[user.id];a.absent=a.absent.filter(x=>!myMem().includes(x));save();render()}
+function openAbs(id){absId=id;const a=act(id),L=C().members.filter(m=>a.reg[m.id]=='ok');$('#absL').innerHTML=L.length?L.map(m=>`<label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px;margin:0"><input type="checkbox" style="width:auto" value="${m.id}" ${a.absent.includes(m.id)?'checked':''}>${esc(m.name)} (${esc(m.mssv)})</label>`).join(''):'<p>Chưa có hội viên nào được duyệt.</p>';dAbs.showModal()}
+function saveAbs(){const a=act(absId);a.absent=a.absent.filter(x=>!myMem().includes(x)).concat([...document.querySelectorAll('#absL input:checked')].map(i=>i.value));a.done[user.id]='partial';save();dAbs.close();render()}
+
+/* ----- Hội viên: đăng ký hoạt động ----- */
+function vHv(){const me=user.id,c=mem(me).cid,n=absN(me);return `<h1>Hoạt động</h1><p class="sub">Đăng ký tham gia, sau đó chờ Chi hội trưởng duyệt trong chỉ tiêu của chi hội.</p>
+ ${notiN()?`<div class="card row sp" style="align-items:center"><span>🔔 Bạn có ${notiN()} thông báo mới về yêu cầu xem xét lại.</span><button class="s p" onclick="view='noti';render()">Xem thông báo</button></div>`:''}${n>=3?`<div class="card" style="border-color:var(--bad);color:var(--bad)"><strong>Thông báo:</strong> bạn đã đăng ký nhưng vắng mặt ${n} lần. Hãy liên hệ Ban cán sự chi hội.</div>`:''}
+ <div class="card tw"><table class="t"><tr><th class="c">STT</th><th>Thời gian</th><th>Tên hoạt động</th><th>Loại</th><th>Đăng ký tham gia</th><th></th></tr>
+ ${vis(c).map((x,i)=>{const s=x.reg[me];let b;
+  if(s=='ok')b=`<span class="chip ok">Đã duyệt</span>`+(att(x,me)?'<span class="chip ok">Đã tham gia</span>':abs(x,me)?'<span class="chip no">Vắng mặt</span>':'');
+  else if(s=='pending')b=`<span class="chip wait">Chờ duyệt</span><button class="s" onclick="delete act('${x.id}').reg['${me}'];save();render()">Hủy</button>`;
+  else b=x.done[c]?'<span style="color:var(--mute)">Đã kết thúc</span>':!isOpen(x)?'<span class="chip no">Đã đóng đăng ký</span>':`<label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--ink)"><input type="checkbox" style="width:auto" ${draft.has(x.id)?'checked':''} onchange="draft.has('${x.id}')?draft.delete('${x.id}'):draft.add('${x.id}')"> Đăng ký</label>`;
+  return `<tr class="${s=='ok'?'okrow':''}"><td class="c">${i+1}</td><td>${fd(x.date)}</td><td>${esc(x.name)}</td><td>${x.cid?'Chi hội':'Liên chi hội'}</td><td>${b}</td><td><button class="s" onclick="openRev('${x.id}')">Xem xét lại</button></td></tr>`}).join('')||'<tr><td colspan="6">Chưa có hoạt động nào.</td></tr>'}</table>
+ <div style="margin-top:12px"><button class="p" onclick="saveReg()">Lưu đăng ký</button></div></div>`}
+function saveReg(){if(!draft.size){toast('Hãy tích chọn hoạt động muốn đăng ký.');return}draft.forEach(id=>{const a=act(id);if(a)a.reg[user.id]='pending'});draft.clear();save();render();toast('Đã gửi yêu cầu đăng ký. Hãy chờ duyệt.')}
+const openRev=id=>ask('Xem xét lại: '+act(id).name,'Nêu thiếu sót trong việc ghi nhận hoạt động này','',v=>{if(!v){toast('Hãy nhập nội dung.');return false}S.reviews.push({id:uid(),mid:user.id,actId:id,text:v,at:nowStr(),done:false});save();toast('Đã gửi yêu cầu xem xét lại.')},4);
+
+/* ----- Tiện ích: yêu cầu xem xét lại của hội viên ----- */
+const revs=()=>S.reviews.filter(r=>user.t=='ch'?mem(r.mid).cid==user.id:r.up&&scope().some(c=>c.id==mem(r.mid).cid)),revN=()=>{const n=revs().filter(r=>!r.done&&(user.t=='ad'||!r.up)).length;return n?` (${n})`:''};
+function vRev(){const ch=user.t=='ch',L=[...revs()].reverse();return `<h1>Yêu cầu xem xét lại</h1><p class="sub">${ch?'Hội viên gửi yêu cầu khi thấy việc ghi nhận hoạt động chưa đúng. Bạn tiếp nhận và xử lý (điều chỉnh điểm danh ở mục Phong trào và hoạt động). Với phong trào của Liên chi hội, nếu chưa rõ hội viên có tham gia hay không, bạn có thể gửi cấp trên xem xét.':'Các yêu cầu xem xét lại phong trào do Chi hội trưởng gửi lên.'}</p>
+ ${L.map(r=>{const m=mem(r.mid),a=act(r.actId),up=a&&!a.cid;return `<div class="card"><div class="row sp"><div><strong>${esc(m.name)}</strong> <span class="hint">${esc(m.mssv)}${ch?'':' · '+esc(chi(m.cid).name)}</span><div class="hint" style="margin:2px 0">${a?esc(a.name)+' · '+fd(a.date)+' · '+(a.cid?'Hoạt động của chi hội':'Phong trào Liên chi hội'):'(hoạt động đã xóa)'} · Gửi lúc ${esc(r.at.replace('|',' '))}</div></div><span class="chip ${r.done?'ok':r.up?'wait':'no'}">${r.done?'Đã xử lý':r.up?(ch?'Đã gửi cấp trên':'Chờ xử lý'):'Chờ tiếp nhận'}</span></div><div class="cap">${esc(r.text)}</div>
+ ${r.done?'':ch?(r.up?'':`<div class="row" style="margin-top:10px"><button class="s p" onclick="revDo('${r.id}','done')">Tiếp nhận</button>${up?`<button class="s" onclick="revDo('${r.id}','up')">Gửi cấp trên xem xét</button>`:'<span class="hint" style="margin:0">Hoạt động của chi hội do Chi hội trưởng tự xử lý, không gửi lên cấp trên.</span>'}</div>`):`<div class="row" style="margin-top:10px"><button class="s p" onclick="revDo('${r.id}','done')">Đã xử lý</button></div>`}</div>`}).join('')||'<div class="card" style="color:var(--mute)">Chưa có yêu cầu nào.</div>'}`}
+function revDo(id,k){const r=S.reviews.find(x=>x.id==id),a=act(r.actId);if(k=='up'){if(!a||a.cid){toast('Chỉ phong trào của Liên chi hội mới gửi lên cấp trên.');return}r.up=true;addEv(r,'Chi hội trưởng đã gửi yêu cầu của bạn lên Liên chi hội xem xét.')}else{r.done=true;addEv(r,user.t=='ch'?'Chi hội trưởng đã tiếp nhận yêu cầu xem xét lại của bạn.':'Liên chi hội đã xử lý yêu cầu xem xét lại của bạn.')}save();render();toast(k=='up'?'Đã gửi cấp trên xem xét.':'Đã cập nhật.')}
+
+/* ----- Thông báo cho hội viên về yêu cầu xem xét lại ----- */
+let notiNew=new Set();
+const myRevs=()=>S.reviews.filter(r=>r.mid==user.id),notiN=()=>user.t!='hv'?0:myRevs().reduce((n,r)=>n+Math.max(0,(r.ev||[]).length-(r.seen||0)),0);
+const addEv=(r,m)=>{r.ev=r.ev||[];r.ev.push({m,at:nowStr()})};
+function vNoti(){const L=myRevs().flatMap(r=>(r.ev&&r.ev.length?r.ev.map((e,i)=>({r,e,k:r.id+':'+i})):[{r,e:{m:'Yêu cầu đã gửi, đang chờ Chi hội trưởng tiếp nhận.',at:r.at},k:''}])).reverse();
+ return `<h1>Thông báo</h1><p class="sub">Tình trạng các yêu cầu xem xét lại bạn đã gửi.</p>
+ ${L.map(x=>`<div class="card"><div class="row sp"><strong>${esc((act(x.r.actId)||{}).name||'(hoạt động đã xóa)')}</strong><span class="hint" style="margin:0">${esc(x.e.at.replace('|',' '))} ${notiNew.has(x.k)?'<span class="chip wait">Mới</span>':''}</span></div><div style="margin-top:6px">${esc(x.e.m)}</div><div class="hint" style="margin:6px 0 0">Nội dung bạn đã gửi: ${esc(x.r.text)}</div></div>`).join('')||'<div class="card" style="color:var(--mute)">Chưa có thông báo nào.</div>'}`}
+
+/* ----- 4. Thành tích ----- */
+function range(){if(P.mode=='month')return[P.m,P.m];if(P.mode=='quarter'){const s=(P.q-1)*3+1;return[P.y+'-'+String(s).padStart(2,'0'),P.y+'-'+String(s+2).padStart(2,'0')]}return P.from<=P.to?[P.from,P.to]:[P.to,P.from]}
+function pui(){return `<div class="row"><div class="f"><label for="pm">Tổng hợp theo</label><select id="pm" onchange="pc('mode',this.value)"><option value="month" ${P.mode=='month'?'selected':''}>Tháng</option><option value="quarter" ${P.mode=='quarter'?'selected':''}>Quý</option><option value="range" ${P.mode=='range'?'selected':''}>Nhiều tháng</option></select></div>
+ ${P.mode=='month'?`<div class="f"><label for="p1">Tháng</label><input type="month" id="p1" value="${P.m}" onchange="pc('m',this.value)"></div>`:''}
+ ${P.mode=='quarter'?`<div class="f"><label for="p2">Quý</label><select id="p2" onchange="pc('q',+this.value)">${[1,2,3,4].map(q=>`<option ${P.q==q?'selected':''}>${q}</option>`).join('')}</select></div><div class="f"><label for="p3">Năm</label><input type="number" id="p3" value="${P.y}" onchange="pc('y',+this.value)"></div>`:''}
+ ${P.mode=='range'?`<div class="f"><label for="p4">Từ tháng</label><input type="month" id="p4" value="${P.from}" onchange="pc('from',this.value)"></div><div class="f"><label for="p5">Đến tháng</label><input type="month" id="p5" value="${P.to}" onchange="pc('to',this.value)"></div>`:''}</div>`}
+function pc(k,v){if(v){P[k]=v;shown=false;render()}}
+
+function stats(c){const[a,b]=range(),acts=vis(c.id).filter(x=>{const k=x.date.slice(0,7);return k>=a&&k<=b});return{acts,rows:c.members.map(m=>{const n=acts.filter(x=>att(x,m.id)).length;return{m,c,n,total:acts.length,pct:acts.length?Math.round(n/acts.length*100):0}})}}
+const pb=p=>`<div class="row" style="flex-wrap:nowrap;align-items:center;gap:8px"><strong>${p}%</strong>${bar(p)}</div>`;
+const rankTbl=(rows,top)=>`<table class="t"><tr><th class="c">Hạng</th><th>MSSV</th><th>Họ và tên</th><th>Chi hội</th><th>Số hoạt động đã tham gia</th><th>Tỉ lệ</th></tr>${rows.slice(0,top).map((r,i)=>`<tr><td class="c"><strong>${i+1}</strong></td><td>${esc(r.m.mssv)}</td><td>${esc(r.m.name)}</td><td>${esc(r.c.name)}</td><td>${r.n}/${r.total}</td><td>${pb(r.pct)}</td></tr>`).join('')||'<tr><td colspan="6">Chưa có dữ liệu.</td></tr>'}</table>`;
+function sumRows(all){return all.map(x=>{const n=x.s.rows.reduce((q,r)=>q+r.n,0),den=x.s.rows.length*x.s.acts.length;return{c:x.c,mb:x.c.members.length,na:x.s.acts.length,n,p:den?Math.round(n/den*100):0}})}
+function vAch(){const all=scope().map(c=>({c,s:stats(c)})),ch=user.t=='ch',rk=view=='rank',rows=all.flatMap(x=>x.s.rows).sort((a,b)=>b.n-a.n||b.pct-a.pct);
+ return `<h1>Thành tích</h1><p class="sub">${ch?'Tổng kết phong trào và hoạt động của chi hội.':'Tổng hợp thành tích các chi hội và bảng xếp hạng hội viên tiêu biểu.'}</p><div class="card">${pui()}</div>
+ ${rk?'':ch?`<div class="card tw"><div class="row sp" style="margin-bottom:10px"><strong>Tổng số hoạt động trong kỳ: ${all[0].s.acts.length}</strong><div class="row"><button onclick="openGen()">Nhận xét chung</button><button class="p" onclick="exportSum()">Xuất PDF</button></div></div>
+ <table class="t"><tr><th class="c">STT</th><th>MSSV</th><th>Họ và tên</th><th>Đã tham gia</th><th>Tỉ lệ</th><th>Nhận xét của BCH</th><th>Ghi chú</th><th></th></tr>${all[0].s.rows.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r.m.mssv)}</td><td>${esc(r.m.name)}${flag(r.m.id)}</td><td>${r.n}/${r.total}</td><td>${pb(r.pct)}</td><td>${esc(C().general[r.m.id])}</td><td>${esc(C().remarks[r.m.id])}</td><td><button class="s" onclick="openOne('${r.m.id}')">Nhận xét riêng</button></td></tr>`).join('')}</table></div>`
+ :`<div class="card tw"><div class="row sp" style="margin-bottom:10px"><strong>Tổng hợp theo chi hội</strong><button class="p" onclick="exportAch()">Xuất PDF</button></div><table class="t"><tr><th>Chi hội</th><th class="c">Hội viên</th><th class="c">Số hoạt động</th><th class="c">Lượt tham gia</th><th>Tỉ lệ trung bình</th></tr>${sumRows(all).map(r=>`<tr><td>${esc(r.c.name)}</td><td class="c">${r.mb}</td><td class="c">${r.na}</td><td class="c">${r.n}</td><td>${pb(r.p)}</td></tr>`).join('')||'<tr><td colspan="5">Chưa có chi hội.</td></tr>'}</table></div>`}
+ ${rk?`<div class="card tw"><strong>Bảng xếp hạng hội viên tham gia nhiều hoạt động nhất${ch?'':' (20 hội viên đầu)'}</strong><div style="margin-top:8px">${rankTbl(rows,20)}</div></div>`:''}`}
+function openGen(){$('#lvTbl').innerHTML=`<tr><th colspan="2" class="c">Tỉ số hoạt động</th><th rowspan="2">Mức độ đánh giá</th></tr><tr><th>Từ (%)</th><th>Đến (%)</th></tr>`+C().levels.map((l,i)=>`<tr><td><input type="number" min="0" max="100" id="lf${i}" value="${l.from??''}"></td><td><input type="number" min="0" max="100" id="lt${i}" value="${l.to??''}"></td><td><input id="ll${i}" value="${esc(l.label||'')}"></td></tr>`).join('');dGen.showModal()}
+function applyGen(){const c=C();c.levels=c.levels.map((_,i)=>{const f=$('#lf'+i).value,t=$('#lt'+i).value,l=$('#ll'+i).value.trim();return l&&f!==''&&t!==''?{from:+f,to:+t,label:l}:{}});
+ stats(c).rows.forEach(r=>{const lv=c.levels.find(l=>l.label&&r.pct>=l.from&&r.pct<=l.to);lv?c.general[r.m.id]=lv.label:delete c.general[r.m.id]});save();dGen.close();render();toast('Đã điền nhận xét chung cho hội viên.')}
+const openOne=id=>ask('Nhận xét riêng: '+mem(id).name,'Nhận xét','',v=>{v?C().remarks[id]=v:delete C().remarks[id];save();render()},4);
+
+/* ----- 5. Quản trị viên (chỉ Liên Chi hội trưởng) ----- */
+function vAdm(){return `<h1>Quản trị viên</h1><p class="sub">Liên Chi hội trưởng là quản trị viên cao nhất. Phân công Liên Chi hội phó, Ủy viên, chi hội phụ trách và người phụ trách đăng bài.</p>
+ 
+ <div class="card tw"><table class="t"><tr><th>MSSV</th><th>Họ và tên</th><th>Chức vụ</th><th>Chi hội phụ trách</th><th class="c">Phụ trách đăng bài</th><th></th></tr>
+ ${S.admins.map(a=>`<tr><td><input value="${esc(a.mssv)}" aria-label="MSSV" style="min-width:100px" onchange="edAdm('${a.id}','mssv',this.value)"></td><td><input value="${esc(a.name)}" aria-label="Họ và tên" style="min-width:160px" onchange="edAdm('${a.id}','name',this.value)"></td><td>${ROLE[a.role]}</td>
+ <td style="white-space:normal">${a.role=='truong'?'Tất cả':S.chis.map(c=>`<label style="display:inline-flex;gap:4px;align-items:center;margin:0 12px 0 0;color:var(--ink)"><input type="checkbox" style="width:auto" ${(a.chis||[]).includes(c.id)?'checked':''} onchange="tgChi('${a.id}','${c.id}')">${esc(c.name)}</label>`).join('')||'—'}${a.role=='pho'?'<div class="hint" style="margin:2px 0 0">Để trống: phụ trách tất cả.</div>':''}</td>
+ <td class="c"><input type="checkbox" style="width:auto" aria-label="Phụ trách đăng bài" ${a.poster?'checked':''} ${a.role=='truong'?'disabled':''} onchange="tgPoster('${a.id}')"></td>
+ <td style="white-space:nowrap"><button class="s" onclick="rpAdm('${a.id}')">Đặt lại mật khẩu</button>${a.role=='truong'?'':` <button class="d s" onclick="S.admins=S.admins.filter(x=>x.id!='${a.id}');save();render()">Xóa</button>`}</td></tr>`).join('')}</table></div>`}
+function addAdm(){(async()=>{const m=$('#xm').value.trim(),n=$('#xn').value.trim(),p=$('#xp').value;if(!m||!n){toast('Nhập đủ MSSV và họ tên.');return}if(p.length<6){toast('Mật khẩu cần từ 6 ký tự.');return}if(staffUsed(m)){toast('MSSV này đã có tài khoản quản lý.');return}
+ S.admins.push({id:uid(),mssv:m,name:n,role:$('#xr').value,pwh:await sha(p),chis:[],poster:false});save();render();toast('Đã thêm quản trị viên.')})()}
+function edAdm(id,k,v){v=v.trim();if(!v||(k=='mssv'&&staffUsed(v,id))){toast(k=='mssv'?'MSSV trống hoặc đã được dùng.':'Họ tên không được để trống.');render();return}S.admins.find(a=>a.id==id)[k]=v;save();render()}
+function tgChi(id,c){const a=S.admins.find(x=>x.id==id);a.chis=a.chis||[];a.chis.includes(c)?a.chis=a.chis.filter(x=>x!=c):a.chis.push(c);save()}
+function tgPoster(id){const a=S.admins.find(x=>x.id==id),on=!a.poster;S.admins.forEach(x=>x.poster=false);a.poster=on;save();render()}
+const rpAdm=id=>ask('Đặt lại mật khẩu: '+S.admins.find(a=>a.id==id).name,'Mật khẩu mới (từ 6 ký tự)','',async v=>{if(v.length<6){toast('Mật khẩu cần từ 6 ký tự.');return false}S.admins.find(a=>a.id==id).pwh=await sha(v);save();toast('Đã đặt lại mật khẩu.')});
+
+function vChiNew(){const mg=isM();return `<h1>Tạo chi hội</h1><p class="sub">Nhập tên chi hội, MSSV, họ tên và mật khẩu cho Chi hội trưởng.</p>${mg?`<div class="card"><div class="row"><div class="f" style="flex:2"><label for="cn">Tên chi hội</label><input id="cn"></div><div class="f"><label for="cm">MSSV Chi hội trưởng</label><input id="cm"></div><div class="f"><label for="ch">Họ và tên Chi hội trưởng</label><input id="ch"></div><div class="f"><label for="cp">Mật khẩu (từ 6 ký tự)</label><input id="cp" value="123456"></div><button class="p" onclick="addChi()">Tạo chi hội</button></div></div>`:''}${mg?'':'<div class="card">Chỉ Liên Chi hội trưởng và Liên Chi hội phó được tạo chi hội.</div>'}`}
+function vActNew(){return `<h1>Tạo phong trào</h1><p class="sub">Đặt thời gian, tổng chỉ tiêu và hạn đăng ký. Chỉ tiêu riêng từng chi hội đặt ở mục Danh sách phong trào.</p><div class="card"><div class="row"><div class="f" style="flex:2"><label for="an">Tên phong trào</label><input id="an"></div><div class="f"><label for="ad">Ngày diễn ra</label><input type="date" id="ad"></div><div class="f"><label for="ap">Địa điểm</label><input id="ap"></div><div class="f"><label for="aq">Tổng chỉ tiêu (hội viên)</label><input type="number" min="1" id="aq"></div><div class="f"><label for="adl">Hạn đăng ký (không bắt buộc)</label><input type="date" id="adl"></div><button class="p" onclick="addAct()">Tạo phong trào</button></div></div>`}
+function vAdmNew(){return `<h1>Thêm quản trị viên</h1><p class="sub">Cần có MSSV và họ tên.</p><div class="card"><div class="row"><div class="f"><label for="xm">MSSV</label><input id="xm"></div><div class="f"><label for="xn">Họ và tên</label><input id="xn"></div><div class="f"><label for="xr">Chức vụ</label><select id="xr"><option value="pho">Liên Chi hội phó</option><option value="uyvien">Ủy viên</option></select></div><div class="f"><label for="xp">Mật khẩu (từ 6 ký tự)</label><input id="xp" value="123456"></div><button class="p" onclick="addAdm()">Thêm quản trị viên</button></div>
+ <div class="hint">Liên Chi hội phó có quyền như Liên Chi hội trưởng, trừ quản trị viên. Ủy viên được tạo phong trào và chỉ thấy chi hội được phân công. Chỉ 1 quản trị viên được phân công đăng bài.</div></div>`}
+function vMemImp(){return `<h1>Thêm / tải danh sách hội viên</h1><p class="sub">Tải tệp danh sách hoặc thêm từng hội viên.</p><div class="card"><div class="drop"><span>Tải danh sách bằng tệp Excel (.xlsx, .csv) hoặc Word (.docx) có cột MSSV và Họ và tên.</span><input type="file" accept=".xlsx,.xls,.csv,.docx" style="width:auto" onchange="importFile(this.files[0])"></div>
+ <div class="row" style="margin-top:14px"><div class="f"><label for="mm">MSSV</label><input id="mm"></div><div class="f"><label for="mn">Họ và tên</label><input id="mn"></div><button class="p" onclick="addMember()">Thêm hội viên</button></div></div>`}
+
+/* ----- Xuất PDF ----- */
+const sig=()=>`<div class="sig"><div>${ROLE[rl()]}</div><div class="sp2"></div><div>${esc(dispName())}</div></div>`,stamp=()=>`<div class="ts">Xuất lúc: <span class="tsv"></span></div>`;
+function preview(h){$('#pvBody').innerHTML=h;$('#printRoot').innerHTML=h;document.querySelectorAll('.tsv').forEach(e=>e.textContent=nowStr());pv.showModal()}
+function doPrint(){document.querySelectorAll('.tsv').forEach(e=>e.textContent=nowStr());window.print()}
+function exportAct(id){const a=act(id);let n=0;preview(`<h3>DANH SÁCH ĐĂNG KÝ THAM GIA: ${esc(a.name.toUpperCase())}</h3><div class="s2">${esc(S.khoa)}<br>Ngày ${fd(a.date)}${a.place?' · '+esc(a.place):''} · Chỉ tiêu: ${a.quota} · Đã duyệt: ${tot(a)}</div>
+ <table><tr><th>STT</th><th>CHI HỘI</th><th>MSSV</th><th>HỌ VÀ TÊN</th></tr>${scope().map(c=>c.members.filter(m=>a.reg[m.id]=='ok').map(m=>`<tr><td>${++n}</td><td class="l">${esc(c.name)}</td><td>${esc(m.mssv)}</td><td class="l">${esc(m.name)}</td></tr>`).join('')).join('')||'<tr><td colspan="4">Chưa có hội viên được duyệt.</td></tr>'}</table>${sig()}${stamp()}`)}
+function exportMonth(){const c=C(),A=vis(c.id).filter(a=>a.date.slice(0,7)==month);if(!A.length){toast('Tháng này chưa có hoạt động để xuất.');return}
+ preview(`<h3>BẢNG THEO DÕI HOẠT ĐỘNG CHI HỘI ${esc(c.name.toUpperCase())} THÁNG ${fm(month)}</h3><br><table><tr><th rowspan="2">STT</th><th rowspan="2">MSSV</th><th rowspan="2">HỌ VÀ TÊN</th><th colspan="${A.length}">CÁC HOẠT ĐỘNG</th></tr><tr>${A.map((_,i)=>`<th>${i+1}</th>`).join('')}</tr>
+ ${c.members.map((m,i)=>`<tr><td>${i+1}</td><td>${esc(m.mssv)}</td><td class="l">${esc(m.name)}${flag(m.id)}</td>${A.map(x=>`<td>${att(x,m.id)?'✓':abs(x,m.id)?'<span style="color:#d00">✗</span>':''}</td>`).join('')}</tr>`).join('')}</table>
+ <p><strong>Chú thích:</strong></p>${A.map((x,i)=>`<div><strong>${i+1}:</strong> ${esc(x.name)} (${fd(x.date)})</div>`).join('')}<div style="margin-top:6px"><span style="color:#d00">✗</span>: đã đăng ký nhưng vắng mặt.</div>${sig()}${stamp()}`)}
+function exportSum(){const c=C(),s=stats(c),[a,b]=range();preview(`<h3>BẢNG THEO DÕI HOẠT ĐỘNG CHI HỘI ${esc(c.name.toUpperCase())}</h3><div class="s2">(Từ tháng ${fm(a)} đến tháng ${fm(b)})</div>
+ <table><tr><th rowspan="2">STT</th><th rowspan="2">MSSV</th><th rowspan="2">HỌ VÀ TÊN</th><th colspan="3">ĐÁNH GIÁ</th></tr><tr><th>TỈ SỐ THAM GIA CÁC HOẠT ĐỘNG</th><th>NHẬN XÉT CỦA BCH</th><th>GHI CHÚ</th></tr>
+ ${s.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.m.mssv)}</td><td class="l">${esc(r.m.name)}${flag(r.m.id)}</td><td>${r.pct}% (${r.n}/${r.total})</td><td>${esc(c.general[r.m.id])}</td><td class="l">${esc(c.remarks[r.m.id])}</td></tr>`).join('')}</table>${sig()}${stamp()}`)}
+function exportAch(){const all=scope().map(c=>({c,s:stats(c)})),rows=all.flatMap(x=>x.s.rows).sort((a,b)=>b.n-a.n||b.pct-a.pct),[a,b]=range();
+ preview(`<h3>BẢNG TỔNG HỢP THÀNH TÍCH CÁC CHI HỘI</h3><div class="s2">${esc(S.khoa.toUpperCase())}<br>(Từ tháng ${fm(a)} đến tháng ${fm(b)})</div>
+ <table><tr><th>STT</th><th>CHI HỘI</th><th>HỘI VIÊN</th><th>SỐ HOẠT ĐỘNG</th><th>LƯỢT THAM GIA</th><th>TỈ LỆ TB</th></tr>${sumRows(all).map((r,i)=>`<tr><td>${i+1}</td><td class="l">${esc(r.c.name)}</td><td>${r.mb}</td><td>${r.na}</td><td>${r.n}</td><td>${r.p}%</td></tr>`).join('')}</table>
+ <p><strong>Hội viên tham gia nhiều hoạt động nhất (20 hội viên đầu)</strong></p><table><tr><th>HẠNG</th><th>MSSV</th><th>HỌ VÀ TÊN</th><th>CHI HỘI</th><th>SỐ HOẠT ĐỘNG</th><th>TỈ LỆ</th></tr>${rows.slice(0,20).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.m.mssv)}</td><td class="l">${esc(r.m.name)}</td><td class="l">${esc(r.c.name)}</td><td>${r.n}/${r.total}</td><td>${r.pct}%</td></tr>`).join('')}</table>${sig()}${stamp()}`)}
+
+pull().then(ensurePw).then(renderLogin);renderLogin();
+</script>
+</body>
+</html>
