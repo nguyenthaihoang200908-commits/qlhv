@@ -71,6 +71,7 @@ aside .nav{display:flex;justify-content:space-between;width:100%}aside .nav.sub{
 .emo{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px}.emo button{border:0;background:none;padding:2px 5px;font-size:20px}
 .lg{display:block;flex:none;width:88px;height:88px;aspect-ratio:1/1;object-fit:contain;margin:4px auto 14px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.95),0 10px 24px -8px rgba(0,0,0,.5)}.lbox .lg{width:100px;height:100px;box-shadow:0 0 0 3px var(--tint),0 10px 24px -10px rgba(15,35,70,.45)}
 .ver{text-align:center;font-size:12px;color:#9db4d8;margin-top:10px;opacity:.85}
+@media (max-height:780px){.lg{width:56px;height:56px;margin:0 auto 8px}aside .who{margin-bottom:8px}}
 #dLb{width:min(900px,96vw)}
 @media (max-width:760px){aside{position:static;height:auto;overflow:visible}.navs{width:100%;overflow:visible}}
 </style>
@@ -189,7 +190,7 @@ function logout(){user=null;$('#app').hidden=true;$('#login').hidden=false;rende
 function changePw(){(async()=>{const o=user.t=='ad'?adm():C().head,b=$('#pw1').value;if(await sha($('#pw0').value)!==o.pwh){toast('Mật khẩu hiện tại chưa đúng.');return}if(b.length<6){toast('Mật khẩu mới cần từ 6 ký tự.');return}if(b!==$('#pw2').value){toast('Hai mật khẩu mới chưa khớp.');return}o.pwh=await sha(b);save();dPw.close();toast('Đã đổi mật khẩu.')})()}
 
 /* ----- Khung ứng dụng: menu có mũi tên ----- */
-const openG=new Set(['info']),openP=new Set(),BCH_NAME='Ban chấp hành Liên chi hội',EMO=['😀','😍','🥰','👏','🎉','🔥','❤️','👍','🌟','🙌','🤝','📣','🏆','📅','📍','🌸'];
+let lastV='';const openG=new Set(['info']),openP=new Set(),BCH_NAME='Ban chấp hành Liên chi hội',EMO=['😀','😍','🥰','👏','🎉','🔥','❤️','👍','🌟','🙌','🤝','📣','🏆','📅','📍','🌸'];
 const fbs=()=>user.t=='ch'?S.fb.filter(f=>f.to=='ch'&&f.cid==user.id):S.fb.filter(f=>f.to=='bch'),fbN=()=>{const n=fbs().filter(f=>!f.read).length;return n?` (${n})`:''};
 const tgG=k=>{openG.has(k)?openG.delete(k):openG.add(k);render()};
 function navFor(){const t=user.t,G=(k,l,s)=>({k,l,s}),info=G('info','Trang thông tin',[['posts','Thông tin hoạt động'],['bch','Ban chấp hành']]),ut=G('g_ut','Tiện ích',[['inbox','Hộp thư góp ý'+fbN()],['rev','Yêu cầu xem xét lại'+revN()]]);
@@ -201,9 +202,11 @@ function render(){if(!user)return;if(!cur()){logout();return}
  const t=user.t,NAV=navFor(),keys=NAV.flatMap(g=>g.s?g.s.map(s=>s[0]):[g.k]);
  if(!keys.includes(view))view='posts';if(view!='posts')pimgs=[];
  const V={bch:vBch,posts:vPosts,chis:vChis,chinew:vChiNew,acts:t=='ad'?vActsAd:t=='ch'?vActsCh:vHv,actsown:vActsCh,actnew:vActNew,ach:vAch,rank:vAch,adm:vAdm,admnew:vAdmNew,mem:vMem,memimp:vMemImp,inbox:vInbox,fb:vFb,rev:vRev,noti:vNoti};
+ const sc=($('.navs')||{}).scrollTop||0,sy=window.scrollY,same=lastV==view;lastV=view;
  $('#app').innerHTML=`<aside>${logoImg()}<h2>${t=='ad'?esc(S.khoa):'Chi hội '+esc(chi(t=='ch'?user.id:mem(user.id).cid).name)}</h2><div class="who">${ROLE[rl()]}: ${esc(dispName())}</div>
  <div class="navs">${NAV.map(g=>g.s?`<button class="nav ${g.s.some(s=>s[0]==view)?'on':''}" onclick="tgG('${g.k}')"><span>${g.l}</span><span>${openG.has(g.k)?'▾':'▸'}</span></button>${openG.has(g.k)?g.s.map(s=>`<button class="nav sub ${view==s[0]?'on':''}" onclick="view='${s[0]}';render()">${s[1]}</button>`).join(''):''}`:`<button class="nav ${view==g.k?'on':''}" onclick="view='${g.k}';render()">${g.l}</button>`).join('')}</div>
  <div class="bot">${themeUI()}${isT()?`<button class="o" onclick="ask('Đổi tên Liên Chi hội','Tên mới (VD: Khoa Sư phạm Khoa học Xã hội)',S.khoa,v=>{if(!v)return false;S.khoa=v;save();render()})">Đổi tên Liên Chi hội</button>`:''}${t=='hv'?'':'<button class="o" onclick="dPw.showModal()">Đổi mật khẩu</button>'}<button class="o" onclick="logout()">Đăng xuất</button><div class="ver">Phiên bản v2.0.0</div></div></aside><main>${V[view]()}</main>`;
+ const nv=$('.navs');if(nv)nv.scrollTop=sc;if(same)window.scrollTo(0,sy);
  document.querySelectorAll('.cap.cl').forEach(e=>{if(e.nextElementSibling&&e.scrollHeight>e.clientHeight+1)e.nextElementSibling.hidden=false})}
 
 /* ----- Trang thông tin: Ban chấp hành ----- */
