@@ -48,7 +48,7 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);co
 .sheet table{border-collapse:collapse;width:100%}.sheet th,.sheet td{border:1px solid #000;padding:6px 8px;text-align:center;font-size:12px;color:#000}.sheet td.l{text-align:left}
 .sheet .sig{margin:14px 0 0 auto;width:240px;text-align:center}.sheet .sp2{height:70px}.sheet .ts{margin-top:14px;font-size:11px;color:#333}#printRoot{display:none}
 @media (max-width:760px){.app{grid-template-columns:1fr}aside{flex-direction:row;flex-wrap:wrap;padding:12px}aside .who,aside h2{width:100%;margin:0}aside .bot{margin:0;flex-direction:row;flex-wrap:wrap}main{padding:16px}}
-@media print{@page{size:A4 landscape;margin:12mm}body{background:#fff}.app,.login,dialog,#toast{display:none!important}#printRoot{display:block!important}}
+@media print{@page{size:A4 landscape;margin:12mm}body{background:#fff}.app,.login,.pub,dialog,#toast{display:none!important}#printRoot{display:block!important}}
 body{background:radial-gradient(1100px 520px at 100% -10%,color-mix(in srgb,var(--blue2) 16%,transparent),transparent),var(--bg)}
 aside{background:linear-gradient(175deg,var(--side),color-mix(in srgb,var(--side) 55%,#000));position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
 .navs{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:4px}
@@ -74,10 +74,26 @@ aside .nav{display:flex;justify-content:space-between;width:100%}aside .nav.sub{
 @media (max-height:780px){.lg{width:56px;height:56px;margin:0 auto 8px}aside .who{margin-bottom:8px}}
 #dLb{width:min(900px,96vw)}
 @media (max-width:760px){aside{position:static;height:auto;overflow:visible}.navs{width:100%;overflow:visible}}
+/* v2.1.0: trang công khai, tương tác bài viết */
+#pub{min-height:100vh}
+.ph{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;background:linear-gradient(175deg,var(--side),color-mix(in srgb,var(--side) 55%,#000));color:#fff;position:sticky;top:0;z-index:5}
+.ph .lg{width:46px;height:46px;margin:0;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.ph .pt{flex:1;min-width:180px;display:flex;flex-direction:column;line-height:1.3}.ph .pt span{font-size:12px;opacity:.8}
+.ph .pa{display:flex;align-items:center;gap:10px}.ph .pa .sws{margin:0}.ph .pa .sw.on{box-shadow:0 0 0 2px #fff,0 0 0 3px #0008}
+.ptab{display:flex;gap:6px;max-width:880px;margin:14px auto 0;padding:0 26px}.ptab button.on{background:var(--tint);border-color:var(--blue);color:var(--blue);font-weight:600}
+main.pm{max-width:880px;margin:0 auto}
+.pver{text-align:center;font-size:12px;color:var(--mute);padding:6px 0 20px}
+.ix{border-top:1px solid var(--line);margin-top:12px;padding-top:8px;cursor:default}
+.ix .ixs{align-items:center}.ix .emo{margin-top:4px}.ix .emo button{border-radius:10px;border:1px solid transparent}.ix .emo button.on{background:var(--tint);border-color:var(--blue)}
+.cm{display:flex;gap:10px;margin-top:10px}.cm .av{width:32px;height:32px;font-size:13px}.cm .bd{flex:1;min-width:0;background:var(--tint);border-radius:12px;padding:8px 12px}.cm .bd .cap{margin-top:2px}
+.cm .mt{font-size:12px;color:var(--mute)}
+.cmf{display:flex;gap:8px;margin-top:10px;align-items:flex-end}.cmf textarea{flex:1}
+.fgl{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;font-size:13px}
 </style>
 </head>
 <body>
-<div class="login" id="login"></div>
+<div class="pub" id="pub"></div>
+<div class="login" id="login" hidden></div>
 <div class="app" id="app" hidden></div>
 <div id="printRoot" class="sheet"></div>
 <div id="toast" role="status"></div>
@@ -94,6 +110,12 @@ aside .nav{display:flex;justify-content:space-between;width:100%}aside .nav.sub{
  <div class="f"><label for="pw1">Mật khẩu mới (từ 6 ký tự)</label><input type="password" id="pw1" autocomplete="new-password"></div>
  <div class="f"><label for="pw2">Nhập lại mật khẩu mới</label><input type="password" id="pw2" autocomplete="new-password"></div>
  <div class="row" style="justify-content:flex-end"><button onclick="dPw.close()">Hủy</button><button class="p" onclick="changePw()">Đổi mật khẩu</button></div></dialog>
+<dialog id="dFg"><h2 style="margin-top:0">Quên mật khẩu</h2><p class="hint" style="margin-top:0">Dành cho Liên Chi hội trưởng. Nhập tên Liên Chi hội trưởng và mã khôi phục mật khẩu đã thiết lập tại mục Quyền riêng tư.</p>
+ <div class="f"><label for="fg0">Tên Liên Chi hội trưởng</label><input id="fg0" autocomplete="off"></div>
+ <div class="f"><label for="fg1">Mã khôi phục mật khẩu</label><input type="password" id="fg1" autocomplete="off"></div>
+ <div class="f"><label for="fg2">Mật khẩu mới (từ 6 ký tự)</label><input type="password" id="fg2" autocomplete="new-password"></div>
+ <div class="f"><label for="fg3">Nhập lại mật khẩu mới</label><input type="password" id="fg3" autocomplete="new-password"></div>
+ <div class="row" style="justify-content:flex-end"><button onclick="dFg.close()">Hủy</button><button class="p" id="fgb" onclick="doForgot()">Đặt lại mật khẩu</button></div></dialog>
 <dialog id="pv" class="big"><div class="row sp" style="margin-bottom:12px"><strong>Xem trước tệp PDF</strong><div class="row"><button onclick="pv.close()">Đóng</button><button class="p" onclick="doPrint()">In / Lưu thành PDF</button></div></div>
  <div class="tw"><div id="pvBody" class="sheet" style="border:1px solid var(--line)"></div></div></dialog>
 
@@ -115,7 +137,7 @@ function applyTheme(){const p=PAL[T.c],r=document.documentElement,d=T.m=='dark',
  set('--blue',d?p[2]:p[1]);set('--blue2',p[2]);set('--tint',d?`color-mix(in srgb,${p[2]} 20%,#121e35)`:p[3]);set('--side',d?`color-mix(in srgb,${p[1]} 35%,#050c1a)`:p[4]);
  try{localStorage.setItem('chihoi_t',JSON.stringify(T))}catch(e){}}
 const themeUI=()=>`<div class="sws">${PAL.map((p,i)=>`<button class="sw ${T.c==i?'on':''}" style="background:${p[2]}" title="${p[0]}" aria-label="Màu ${p[0]}" onclick="T.c=${i};applyTheme();rerender()"></button>`).join('')}<button class="sw mode" title="Sáng hoặc tối" aria-label="Đổi chế độ sáng tối" onclick="T.m=T.m=='dark'?'light':'dark';applyTheme();rerender()">${T.m=='dark'?'☀':'☾'}</button></div>`;
-const rerender=()=>user?render():renderLogin();
+const rerender=()=>user?render():scr=='pub'?renderPub():renderLogin();
 applyTheme();
 
 
@@ -130,24 +152,24 @@ const ld=k=>{try{return JSON.parse(localStorage.getItem('lc3_'+k))}catch(e){}};
 let S=ld('S')||{khoa:'Khoa Sư phạm Khoa học Xã hội',admins:[{id:uid(),mssv:'LCHT',name:'Liên Chi hội trưởng',role:'truong',pw0:'lienchi123',chis:[],poster:true}],chis:[],acts:[]},M=ld('M')||{bch:[],posts:[]};
 function fix(){S.khoa=S.khoa||'Khoa';S.admins=S.admins||[];S.chis=S.chis||[];S.acts=S.acts||[];S.reviews=S.reviews||[];S.fb=S.fb||[];
  S.chis.forEach(c=>{c.members=c.members||[];c.general=c.general||{};c.remarks=c.remarks||{};c.levels=c.levels||[{},{},{},{},{}]});
- S.acts.forEach(a=>{a.reg=a.reg||{};a.per=a.per||{};a.done=a.done||{};a.absent=a.absent||[];a.closed=!!a.closed});M.bch=M.bch||[];M.posts=M.posts||[]}
+ S.acts.forEach(a=>{a.reg=a.reg||{};a.per=a.per||{};a.done=a.done||{};a.absent=a.absent||[];a.closed=!!a.closed});M.bch=M.bch||[];M.posts=M.posts||[];M.posts.forEach(p=>{p.rx=p.rx||{};p.cm=p.cm||[];p.v=p.v||[]})}
 fix();
 const save=(k='S')=>{const v=k=='S'?S:M;try{localStorage.setItem('lc3_'+k,JSON.stringify(v))}catch(e){toast('Bộ nhớ trình duyệt đã đầy.')}
  if(!cloud[k])return;clearTimeout(save.t[k]);save.t[k]=setTimeout(()=>cloud[k].set(JSON.parse(JSON.stringify(v))).catch(e=>toast('Lỗi đồng bộ Firebase: '+(e.code||e.message))),500)};save.t={};
 const merge=(k,d)=>{if(k=='S')S=Object.assign({},S,d);else M=Object.assign({},M,d);fix();try{localStorage.setItem('lc3_'+k,JSON.stringify(k=='S'?S:M))}catch(e){}};
 async function pull(){for(const k in cloud){try{const d=await cloud[k].get();d.exists?merge(k,d.data()):save(k)}catch(e){toast('Không đọc được Firebase: '+(e.code||e.message))}}}
-function startSync(){if(startSync.u)return;startSync.u=1;for(const k in cloud)cloud[k].onSnapshot(d=>{if(!d.exists||d.metadata.hasPendingWrites||!user)return;merge(k,d.data());const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)||document.querySelector('dialog[open]'))return;render()})}
+function startSync(){if(startSync.u)return;startSync.u=1;for(const k in cloud)cloud[k].onSnapshot(d=>{if(!d.exists||d.metadata.hasPendingWrites)return;merge(k,d.data());const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)||document.querySelector('dialog[open]'))return;if(user)render();else if(scr=='pub')renderPub()})}
 async function ensurePw(){let ch=0;for(const a of S.admins)if(a.pw0){a.pwh=await sha(a.pw0);delete a.pw0;ch=1}if(ch)save()}
 
 /* ----- Trạng thái và hàm dùng chung ----- */
-let user=null,view='posts',role='ad',month=ym(new Date()),shown=false,absId=null,pimgs=[];
+let user=null,scr='pub',pubView='posts',view='posts',role='ad',month=ym(new Date()),shown=false,absId=null,pimgs=[];
 const openA=new Set(),openC=new Set(),draft=new Set();
 let P={mode:'month',m:ym(new Date()),from:ym(new Date()),to:ym(new Date()),q:1,y:new Date().getFullYear()};
 const ROLE={truong:'Liên Chi hội trưởng',pho:'Liên Chi hội phó',uyvien:'Ủy viên',ch:'Chi hội trưởng',hv:'Hội viên'};
 const adm=()=>S.admins.find(a=>a.id==user.id),chi=id=>S.chis.find(c=>c.id==id)||{name:'(đã xóa)',members:[],general:{},remarks:{}},C=()=>chi(user.id);
 const allMem=()=>S.chis.flatMap(c=>c.members),mem=id=>allMem().find(m=>m.id==id)||{name:'(đã xóa)',mssv:'',cid:''};
 const cur=()=>user.t=='ad'?adm():user.t=='ch'?S.chis.find(c=>c.id==user.id):allMem().find(m=>m.id==user.id);
-const rl=()=>user.t=='ad'?adm().role:user.t,isT=()=>rl()=='truong',isM=()=>isT()||rl()=='pho',canPost=()=>user.t=='ad'&&(isT()||!!adm().poster);
+const rl=()=>user?(user.t=='ad'?adm().role:user.t):'',isT=()=>rl()=='truong',isM=()=>isT()||rl()=='pho',canPost=()=>!!user&&user.t=='ad'&&(isT()||!!adm().poster);
 const dispName=()=>user.t=='ch'?(C().head||{}).name:user.t=='ad'?adm().name:mem(user.id).name;
 const scope=()=>{if(user.t=='ch')return[C()];if(user.t!='ad')return[];const a=adm();return S.chis.filter(c=>isT()||(a.chis&&a.chis.length?a.chis.includes(c.id):a.role=='pho'))};
 const staffUsed=(s,id)=>S.admins.some(a=>a.id!=id&&nk(a.mssv)==nk(s))||S.chis.some(c=>c.head&&nk(c.head.mssv)==nk(s));
@@ -177,37 +199,39 @@ function renderLogin(){const ad=role=='ad',hv=role=='hv';
  ${hv?`<div class="f"><label for="ln">Họ và tên</label><input id="ln" autocomplete="name"></div><div class="f"><label for="lc">Mã số sinh viên</label><input id="lc" onkeydown="if(event.key==='Enter')login()"></div>`
  :`<div class="f"><label for="ln">${ad?'Họ và tên hoặc MSSV':'Mã số sinh viên'}</label><input id="ln"></div><div class="f"><label for="lp">Mật khẩu</label><input id="lp" type="password" onkeydown="if(event.key==='Enter')login()"></div>`}
  <button class="p" style="width:100%" id="lb" onclick="login()">Đăng nhập</button>
- ${ad?'<div class="hint">Liên Chi hội trưởng đăng nhập lần đầu: tên “Liên Chi hội trưởng”, mật khẩu mặc định “lienchi123”. Hãy đổi sau khi đăng nhập.</div>':''}${themeUI()}</div>`}
+ ${ad?'<div style="text-align:center;margin-top:10px"><button class="fgl" onclick="openForgot()">Quên mật khẩu?</button></div><div class="hint">Liên Chi hội trưởng đăng nhập lần đầu: tên “Liên Chi hội trưởng”, mật khẩu mặc định “lienchi123”. Hãy đổi mật khẩu và thiết lập mã khôi phục tại mục Quyền riêng tư sau khi đăng nhập.</div>':''}
+ <button style="width:100%;margin-top:12px" onclick="renderPub()">← Về trang thông tin hoạt động</button>${themeUI()}<div class="ver" style="color:var(--mute)">Phiên bản v2.1.0</div></div>`}
 async function login(){const b=$('#lb');b.disabled=true;const v=s=>($(s)||{}).value||'';
  try{await pull();await ensurePw();
   if(role=='hv'){const n=nk(v('#ln')),c=v('#lc').trim(),m=allMem().find(x=>nk(x.name)==n&&x.mssv==c);if(!m){toast('Tên và MSSV chưa khớp với danh sách chi hội.');return}user={t:'hv',id:m.id}}
   else{const k=nk(v('#ln')),pw=await sha(v('#lp'));
    if(role=='ad'){const a=S.admins.find(x=>(nk(x.name)==k||nk(x.mssv)==k)&&x.pwh==pw);if(!a){toast('Tên hoặc mật khẩu chưa đúng.');return}user={t:'ad',id:a.id}}
    else{const c=S.chis.find(x=>x.head&&nk(x.head.mssv)==k&&x.head.pwh==pw);if(!c){toast('MSSV hoặc mật khẩu chưa đúng.');return}user={t:'ch',id:c.id}}}
-  view='posts';openG.clear();openG.add('info');$('#login').hidden=true;$('#app').hidden=false;render();startSync()}
+  view='posts';openG.clear();openG.add('info');$('#login').hidden=true;$('#pub').hidden=true;$('#app').hidden=false;scr='app';render();startSync()}
  finally{b.disabled=false}}
-function logout(){user=null;$('#app').hidden=true;$('#login').hidden=false;renderLogin()}
+function logout(){user=null;$('#app').hidden=true;renderPub()}
 function changePw(){(async()=>{const o=user.t=='ad'?adm():C().head,b=$('#pw1').value;if(await sha($('#pw0').value)!==o.pwh){toast('Mật khẩu hiện tại chưa đúng.');return}if(b.length<6){toast('Mật khẩu mới cần từ 6 ký tự.');return}if(b!==$('#pw2').value){toast('Hai mật khẩu mới chưa khớp.');return}o.pwh=await sha(b);save();dPw.close();toast('Đã đổi mật khẩu.')})()}
 
 /* ----- Khung ứng dụng: menu có mũi tên ----- */
 let lastV='';const openG=new Set(['info']),openP=new Set(),BCH_NAME='Ban chấp hành Liên chi hội',EMO=['😀','😍','🥰','👏','🎉','🔥','❤️','👍','🌟','🙌','🤝','📣','🏆','📅','📍','🌸'];
 const fbs=()=>user.t=='ch'?S.fb.filter(f=>f.to=='ch'&&f.cid==user.id):S.fb.filter(f=>f.to=='bch'),fbN=()=>{const n=fbs().filter(f=>!f.read).length;return n?` (${n})`:''};
 const tgG=k=>{openG.has(k)?openG.delete(k):openG.add(k);render()};
-function navFor(){const t=user.t,G=(k,l,s)=>({k,l,s}),info=G('info','Trang thông tin',[['posts','Thông tin hoạt động'],['bch','Ban chấp hành']]),ut=G('g_ut','Tiện ích',[['inbox','Hộp thư góp ý'+fbN()],['rev','Yêu cầu xem xét lại'+revN()]]);
- if(t=='ad')return[info,G('g_chis','Quản lý các chi hội',[['chis','Danh sách chi hội']].concat(isM()?[['chinew','Tạo chi hội']]:[])),G('g_acts','Quản lý phong trào',[['acts','Danh sách phong trào'],['actnew','Tạo phong trào']]),G('g_ach','Thành tích',[['ach','Tổng hợp chi hội'],['rank','Xếp hạng hội viên']]),ut].concat(isT()?[G('g_adm','Quản trị viên',[['adm','Danh sách và phân công'],['admnew','Thêm quản trị viên']])]:[]);
- if(t=='ch')return[info,G('g_mem','Hội viên',[['mem','Danh sách hội viên'],['memimp','Thêm / tải danh sách']]),G('g_acts','Phong trào và hoạt động',[['acts','Phong trào Liên chi hội'],['actsown','Hoạt động của chi hội']]),G('g_ach','Thành tích',[['ach','Theo dõi hội viên'],['rank','Xếp hạng hội viên']]),ut];
+function navFor(){const t=user.t,G=(k,l,s)=>({k,l,s}),info=G('info','Trang thông tin',[['posts','Thông tin hoạt động'],['bch','Ban chấp hành']]),ut=G('g_ut','Tiện ích',[['inbox','Hộp thư góp ý'+fbN()],['rev','Yêu cầu xem xét lại'+revN()]]),pvg=G('g_pv','Quyền riêng tư',[['priv',t=='ad'&&isT()?'Mật khẩu và mã khôi phục':'Mật khẩu']]);
+ if(t=='ad')return[info,G('g_chis','Quản lý các chi hội',[['chis','Danh sách chi hội']].concat(isM()?[['chinew','Tạo chi hội']]:[])),G('g_acts','Quản lý phong trào',[['acts','Danh sách phong trào'],['actnew','Tạo phong trào']]),G('g_ach','Thành tích',[['ach','Tổng hợp chi hội'],['rank','Xếp hạng hội viên']]),ut,pvg].concat(isT()?[G('g_adm','Quản trị viên',[['adm','Danh sách và phân công'],['admnew','Thêm quản trị viên']])]:[]);
+ if(t=='ch')return[info,G('g_mem','Hội viên',[['mem','Danh sách hội viên'],['memimp','Thêm / tải danh sách']]),G('g_acts','Phong trào và hoạt động',[['acts','Phong trào Liên chi hội'],['actsown','Hoạt động của chi hội']]),G('g_ach','Thành tích',[['ach','Theo dõi hội viên'],['rank','Xếp hạng hội viên']]),ut,pvg];
  return[info,{k:'acts',l:'Hoạt động'},G('g_ut','Tiện ích'+(notiN()?` (${notiN()})`:''),[['fb','Gửi góp ý ẩn danh'],['noti','Thông báo'+(notiN()?` (${notiN()})`:'')]])]}
 function render(){if(!user)return;if(!cur()){logout();return}
  if(view!='noti')notiNew=new Set();else if(user.t=='hv'&&notiN()){notiNew=new Set();myRevs().forEach(r=>{for(let i=r.seen||0;i<(r.ev||[]).length;i++)notiNew.add(r.id+':'+i);r.seen=(r.ev||[]).length});save()}
  const t=user.t,NAV=navFor(),keys=NAV.flatMap(g=>g.s?g.s.map(s=>s[0]):[g.k]);
  if(!keys.includes(view))view='posts';if(view!='posts')pimgs=[];
- const V={bch:vBch,posts:vPosts,chis:vChis,chinew:vChiNew,acts:t=='ad'?vActsAd:t=='ch'?vActsCh:vHv,actsown:vActsCh,actnew:vActNew,ach:vAch,rank:vAch,adm:vAdm,admnew:vAdmNew,mem:vMem,memimp:vMemImp,inbox:vInbox,fb:vFb,rev:vRev,noti:vNoti};
+ const V={bch:vBch,posts:vPosts,chis:vChis,chinew:vChiNew,acts:t=='ad'?vActsAd:t=='ch'?vActsCh:vHv,actsown:vActsCh,actnew:vActNew,ach:vAch,rank:vAch,adm:vAdm,admnew:vAdmNew,mem:vMem,memimp:vMemImp,inbox:vInbox,fb:vFb,rev:vRev,noti:vNoti,priv:vPriv};
  const sc=($('.navs')||{}).scrollTop||0,sy=window.scrollY,same=lastV==view;lastV=view;
  $('#app').innerHTML=`<aside>${logoImg()}<h2>${t=='ad'?esc(S.khoa):'Chi hội '+esc(chi(t=='ch'?user.id:mem(user.id).cid).name)}</h2><div class="who">${ROLE[rl()]}: ${esc(dispName())}</div>
  <div class="navs">${NAV.map(g=>g.s?`<button class="nav ${g.s.some(s=>s[0]==view)?'on':''}" onclick="tgG('${g.k}')"><span>${g.l}</span><span>${openG.has(g.k)?'▾':'▸'}</span></button>${openG.has(g.k)?g.s.map(s=>`<button class="nav sub ${view==s[0]?'on':''}" onclick="view='${s[0]}';render()">${s[1]}</button>`).join(''):''}`:`<button class="nav ${view==g.k?'on':''}" onclick="view='${g.k}';render()">${g.l}</button>`).join('')}</div>
- <div class="bot">${themeUI()}${isT()?`<button class="o" onclick="ask('Đổi tên Liên Chi hội','Tên mới (VD: Khoa Sư phạm Khoa học Xã hội)',S.khoa,v=>{if(!v)return false;S.khoa=v;save();render()})">Đổi tên Liên Chi hội</button>`:''}${t=='hv'?'':'<button class="o" onclick="dPw.showModal()">Đổi mật khẩu</button>'}<button class="o" onclick="logout()">Đăng xuất</button><div class="ver">Phiên bản v2.0.0</div></div></aside><main>${V[view]()}</main>`;
+ <div class="bot">${themeUI()}${isT()?`<button class="o" onclick="ask('Đổi tên Liên Chi hội','Tên mới (VD: Khoa Sư phạm Khoa học Xã hội)',S.khoa,v=>{if(!v)return false;S.khoa=v;save();render()})">Đổi tên Liên Chi hội</button>`:''}<button class="o" onclick="logout()">Đăng xuất</button><div class="ver">Phiên bản v2.1.0</div></div></aside><main>${V[view]()}</main>`;
  const nv=$('.navs');if(nv)nv.scrollTop=sc;if(same)window.scrollTo(0,sy);
- document.querySelectorAll('.cap.cl').forEach(e=>{if(e.nextElementSibling&&e.scrollHeight>e.clientHeight+1)e.nextElementSibling.hidden=false})}
+clampFix()}
+function clampFix(){document.querySelectorAll('.cap.cl').forEach(e=>{if(e.nextElementSibling&&e.scrollHeight>e.clientHeight+1)e.nextElementSibling.hidden=false})}
 
 /* ----- Trang thông tin: Ban chấp hành ----- */
 function vBch(){const mg=isM();return `<h1>Ban chấp hành Liên chi hội</h1><p class="sub">${esc(S.khoa)}</p>
@@ -219,7 +243,7 @@ const delBch=id=>{M.bch=M.bch.filter(b=>b.id!=id);save('M');render()},delPost=id
 /* ----- Trang thông tin: bài viết ----- */
 const grid=p=>{const im=p.imgs||[],n=im.length;return n?`<div class="pg g${Math.min(n,4)}">${im.slice(0,4).map((s,i)=>`<div class="pc" onclick="event.stopPropagation();lbOpen('${p.id}',${i})"><img src="${s}" alt="Ảnh ${i+1}">${i==3&&n>4?`<span class="more">+${n-4}</span>`:''}</div>`).join('')}</div>`:''};
 const post=p=>`<div class="card" onclick="viewPost('${p.id}')"><div class="row" style="align-items:center;flex-wrap:nowrap"><div class="av" style="font-size:13px">BCH</div><div style="flex:1"><strong>${BCH_NAME}</strong><div class="hint" style="margin:0">${ft(p.at)}</div></div>${canPost()&&(isT()||p.aid==user.id)?`<button class="d s" onclick="event.stopPropagation();delPost('${p.id}')">Xóa</button>`:''}</div>
- ${p.text?`<div class="cap ${openP.has(p.id)?'':'cl'}" id="cp_${p.id}">${esc(p.text)}</div><button class="lnk" hidden onclick="more('${p.id}',this)">Xem thêm</button>`:''}${grid(p)}<div class="hint" id="vw_${p.id}" style="margin:10px 0 0">👁 ${(p.v||[]).length} lượt xem</div></div>`;
+ ${p.text?`<div class="cap ${openP.has(p.id)?'':'cl'}" id="cp_${p.id}">${esc(p.text)}</div><button class="lnk" hidden onclick="more('${p.id}',this)">Xem thêm</button>`:''}${grid(p)}<div class="hint" id="vw_${p.id}" style="margin:10px 0 0">👁 ${(p.v||[]).length} lượt xem</div>${ix(p)}</div>`;
 function vPosts(){return `<h1>Thông tin hoạt động</h1><p class="sub">Các bài viết về hoạt động của ${esc(S.khoa)}.</p>
  ${canPost()?`<div class="card"><label for="pt">Viết bài mới (đăng với tên ${BCH_NAME})</label><textarea id="pt" rows="3" placeholder="Chia sẻ hoạt động của Liên chi hội..."></textarea><div class="emo">${EMO.map(e=>`<button type="button" aria-label="Chèn biểu tượng" onclick="emo(this.textContent)">${e}</button>`).join('')}</div><div id="pp"></div><div class="row sp" style="margin-top:10px"><input type="file" id="pf" accept="image/*" multiple style="width:auto" onchange="stage(this)"><button class="p" onclick="addPost()">Đăng bài</button></div></div>`:''}
  ${M.posts.map(post).join('')||'<div class="card" style="color:var(--mute)">Chưa có bài viết nào.</div>'}`}
@@ -230,11 +254,60 @@ function addPost(){const t=$('#pt').value.trim();if(!t&&!pimgs.length){toast('H�
  M.posts.unshift({id:uid(),aid:user.id,by:BCH_NAME,at:Date.now(),text:t,imgs:pimgs.filter(Boolean),v:[]});
  if(JSON.stringify(M).length>900000){M.posts.shift();toast('Dữ liệu ảnh đã gần đầy (giới hạn 1 MB). Hãy xóa bớt bài cũ hoặc dùng ít ảnh hơn.');return}
  pimgs=[];save('M');render();toast('Đã đăng bài.')}
-function viewPost(id){const p=M.posts.find(x=>x.id==id);if(!p)return;p.v=p.v||[];if(p.v.includes(user.id))return;p.v.push(user.id);save('M');const e=$('#vw_'+id);if(e)e.textContent='👁 '+p.v.length+' lượt xem'}
+function viewPost(id){if(!user)return;const p=M.posts.find(x=>x.id==id);if(!p)return;p.v=p.v||[];if(p.v.includes(user.id))return;p.v.push(user.id);save('M');const e=$('#vw_'+id);if(e)e.textContent='👁 '+p.v.length+' lượt xem'}
 function more(id,b){openP.add(id);$('#cp_'+id).classList.remove('cl');b.hidden=true}
 let lb={im:[],i:0};
 function lbOpen(id,i){viewPost(id);lb={im:M.posts.find(p=>p.id==id).imgs,i};lbShow();dLb.showModal()}
 const lbShow=()=>{$('#lbImg').src=lb.im[lb.i];$('#lbN').textContent=(lb.i+1)+' / '+lb.im.length},lbGo=d=>{lb.i=(lb.i+d+lb.im.length)%lb.im.length;lbShow()};
+
+
+/* ----- v2.1.0: trang công khai (không cần đăng nhập) ----- */
+function renderPub(){scr='pub';$('#login').hidden=true;$('#app').hidden=true;const pb=$('#pub');pb.hidden=false;
+ pb.innerHTML=`<header class="ph">${logoImg()}<div class="pt"><strong>${esc(S.khoa)}</strong><span>Trang thông tin Liên Chi hội</span></div><div class="pa">${themeUI()}<button class="p" onclick="goLogin()">Đăng nhập</button></div></header>
+ <div class="ptab"><button class="${pubView=='posts'?'on':''}" onclick="pubView='posts';renderPub()">Thông tin hoạt động</button><button class="${pubView=='bch'?'on':''}" onclick="pubView='bch';renderPub()">Ban chấp hành</button></div>
+ <main class="pm">${pubView=='bch'?vBch():vPosts()}</main><div class="pver">Phiên bản v2.1.0</div>`;clampFix()}
+function goLogin(){scr='login';$('#pub').hidden=true;$('#login').hidden=false;renderLogin()}
+const needLogin=()=>{toast('Vui lòng đăng nhập để tương tác với bài viết.');goLogin()};
+
+/* ----- v2.1.0: cảm xúc và bình luận dưới bài viết (cần đăng nhập) ----- */
+const RX=['👍','❤️','😍','👏','🎉','🔥'],openCm=new Set(),cmDraft={},uk=()=>user?user.t+':'+user.id:'';
+const ix=p=>{const rx=p.rx||{},cm=p.cm||[],me=rx[uk()],cnt={};Object.values(rx).forEach(e=>cnt[e]=(cnt[e]||0)+1);const n=Object.keys(rx).length;
+ return `<div class="ix" onclick="event.stopPropagation()"><div class="row sp ixs"><span class="hint" style="margin:0">${n?RX.filter(e=>cnt[e]).map(e=>e+' '+cnt[e]).join('  ·  '):'Chưa có cảm xúc nào'}</span><button class="lnk" onclick="tgCm('${p.id}')">💬 ${cm.length} bình luận</button></div>
+ <div class="emo">${RX.map(e=>`<button type="button" class="${me==e?'on':''}" aria-pressed="${me==e}" aria-label="Bày tỏ cảm xúc ${e}" onclick="react('${p.id}','${e}')">${e}</button>`).join('')}</div>${openCm.has(p.id)?cmBox(p):''}</div>`};
+const canDelCm=(c,p)=>!!user&&(c.k==uk()||isM()||(canPost()&&p.aid==user.id));
+const cmBox=p=>`${[...(p.cm||[])].sort((a,b)=>a.at-b.at).map(c=>`<div class="cm"><div class="av">${esc((c.n||'?').trim().split(' ').pop()[0])}</div><div class="bd"><strong>${esc(c.n)}</strong> <span class="mt">${esc(c.r||'')} · ${ft(c.at)}</span><div class="cap">${esc(c.t)}</div>${canDelCm(c,p)?`<button class="lnk d" style="font-weight:500;font-size:12px" onclick="delCm('${p.id}','${c.id}')">Xóa</button>`:''}</div></div>`).join('')||'<div class="hint">Chưa có bình luận nào.</div>'}
+ ${user?`<div class="cmf"><textarea id="cm_${p.id}" rows="2" maxlength="500" placeholder="Viết bình luận..." aria-label="Viết bình luận" oninput="cmDraft['${p.id}']=this.value">${esc(cmDraft[p.id]||'')}</textarea><button class="p" onclick="addCm('${p.id}')">Gửi</button></div>`:`<div class="cmf"><button class="p" onclick="needLogin()">Đăng nhập để bình luận</button></div>`}`;
+const tgCm=id=>{openCm.has(id)?openCm.delete(id):openCm.add(id);rerender()};
+async function mutPost(id,fn){try{if(cloud.M){const d=await cloud.M.get();if(d.exists)merge('M',d.data())}}catch(e){}
+ const p=M.posts.find(x=>x.id==id);if(!p){toast('Bài viết không còn tồn tại.');rerender();return false}fn(p);save('M');return true}
+async function react(id,e){if(!user){needLogin();return}const k=uk();if(await mutPost(id,p=>{p.rx=p.rx||{};p.rx[k]==e?delete p.rx[k]:p.rx[k]=e}))rerender()}
+async function addCm(id){if(!user){needLogin();return}const el=$('#cm_'+id),t=((el&&el.value)||cmDraft[id]||'').trim();if(!t){toast('Hãy nhập nội dung bình luận.');return}
+ if(JSON.stringify(M).length+t.length>950000){toast('Dữ liệu bài viết đã gần đầy (giới hạn 1 MB), chưa thể thêm bình luận.');return}
+ const k=uk(),n=dispName(),r=ROLE[rl()];if(await mutPost(id,p=>{(p.cm=p.cm||[]).push({id:uid(),k,n,r,at:Date.now(),t:t.slice(0,500)})})){delete cmDraft[id];openCm.add(id);rerender()}}
+async function delCm(pid,cid){if(!user)return;if(await mutPost(pid,p=>{const c=(p.cm||[]).find(x=>x.id==cid);if(c&&canDelCm(c,p))p.cm=p.cm.filter(x=>x.id!=cid)}))rerender()}
+
+/* ----- v2.1.0: Quyền riêng tư, mã khôi phục mật khẩu ----- */
+function vPriv(){const tr=user.t=='ad'&&isT(),a=tr?adm():null;return `<h1>Quyền riêng tư</h1><p class="sub">Quản lý mật khẩu${tr?' và mã khôi phục mật khẩu':''} của tài khoản.</p>
+ <div class="card"><strong>Đổi mật khẩu</strong><p class="hint" style="margin:4px 0 12px">Cần nhập mật khẩu hiện tại. Mật khẩu mới từ 6 ký tự.</p><button class="p" onclick="dPw.showModal()">Đổi mật khẩu</button></div>
+ ${tr?`<div class="card"><strong>Mã khôi phục mật khẩu</strong> ${a.rch?'<span class="chip ok">Đã thiết lập</span>':'<span class="chip wait">Chưa thiết lập</span>'}
+ <p class="hint" style="margin:4px 0 12px">Khi quên mật khẩu, tại màn hình đăng nhập (mục Liên Chi hội) chọn “Quên mật khẩu?”, nhập tên Liên Chi hội trưởng và mã khôi phục này để đặt mật khẩu mới. Hệ thống chỉ lưu bản mã hóa của mã nên không xem lại được; hãy ghi lại ở nơi an toàn.</p>
+ <div class="row"><div class="f"><label for="rcp">Mật khẩu hiện tại</label><input type="password" id="rcp" autocomplete="current-password"></div><div class="f"><label for="rc1">Mã khôi phục mới (từ 6 ký tự)</label><input type="password" id="rc1" autocomplete="off"></div><div class="f"><label for="rc2">Nhập lại mã khôi phục mới</label><input type="password" id="rc2" autocomplete="off"></div><button class="p" onclick="setRc()">${a.rch?'Đổi mã khôi phục':'Lưu mã khôi phục'}</button></div></div>`:''}`}
+async function setRc(){if(!isT())return;const o=adm(),c=$('#rc1').value.trim();
+ if(await sha($('#rcp').value)!==o.pwh){toast('Mật khẩu hiện tại chưa đúng.');return}
+ if(c.length<6){toast('Mã khôi phục cần từ 6 ký tự.');return}if(c!==$('#rc2').value.trim()){toast('Hai mã khôi phục chưa khớp.');return}
+ if(await sha(c)===o.pwh){toast('Mã khôi phục nên khác mật khẩu đăng nhập.');return}
+ o.rch=await sha('rc:'+c);save();render();toast('Đã lưu mã khôi phục mật khẩu.')}
+function openForgot(){['fg0','fg1','fg2','fg3'].forEach(i=>$('#'+i).value='');dFg.showModal();$('#fg0').focus()}
+const fgT={n:0,until:0};
+async function doForgot(){const b=$('#fgb');if(Date.now()<fgT.until){toast('Thử sai nhiều lần. Vui lòng chờ ít phút rồi thử lại.');return}
+ const k=nk($('#fg0').value),c=$('#fg1').value.trim(),p=$('#fg2').value;
+ if(!k||!c){toast('Nhập tên Liên Chi hội trưởng và mã khôi phục.');return}
+ if(p.length<6){toast('Mật khẩu mới cần từ 6 ký tự.');return}if(p!==$('#fg3').value){toast('Hai mật khẩu mới chưa khớp.');return}
+ b.disabled=true;
+ try{await pull();const a=S.admins.find(x=>x.role=='truong'&&(nk(x.name)==k||nk(x.mssv)==k));
+  if(!a||!a.rch||a.rch!==await sha('rc:'+c)){if(++fgT.n>=5){fgT.n=0;fgT.until=Date.now()+300000}toast('Tên hoặc mã khôi phục chưa đúng, hoặc chưa thiết lập mã khôi phục.');return}
+  a.pwh=await sha(p);fgT.n=0;save();dFg.close();toast('Đã đặt lại mật khẩu. Hãy đăng nhập bằng mật khẩu mới.')}
+ finally{b.disabled=false}}
 
 /* ----- Tiện ích: hộp thư góp ý ẩn danh ----- */
 function vFb(){return `<h1>Hộp thư góp ý</h1><p class="sub">Góp ý hoàn toàn ẩn danh: hệ thống không lưu tên hay MSSV của bạn.</p>
@@ -402,7 +475,7 @@ function exportAch(){const all=scope().map(c=>({c,s:stats(c)})),rows=all.flatMap
  <table><tr><th>STT</th><th>CHI HỘI</th><th>HỘI VIÊN</th><th>SỐ HOẠT ĐỘNG</th><th>LƯỢT THAM GIA</th><th>TỈ LỆ TB</th></tr>${sumRows(all).map((r,i)=>`<tr><td>${i+1}</td><td class="l">${esc(r.c.name)}</td><td>${r.mb}</td><td>${r.na}</td><td>${r.n}</td><td>${r.p}%</td></tr>`).join('')}</table>
  <p><strong>Hội viên tham gia nhiều hoạt động nhất (20 hội viên đầu)</strong></p><table><tr><th>HẠNG</th><th>MSSV</th><th>HỌ VÀ TÊN</th><th>CHI HỘI</th><th>SỐ HOẠT ĐỘNG</th><th>TỈ LỆ</th></tr>${rows.slice(0,20).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.m.mssv)}</td><td class="l">${esc(r.m.name)}</td><td class="l">${esc(r.c.name)}</td><td>${r.n}/${r.total}</td><td>${r.pct}%</td></tr>`).join('')}</table>${sig()}${stamp()}`)}
 
-pull().then(ensurePw).then(renderLogin);renderLogin();
+renderPub();pull().then(ensurePw).then(()=>{if(!user&&scr=='pub')renderPub()});startSync();
 </script>
 </body>
 </html>
